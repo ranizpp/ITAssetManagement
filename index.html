@@ -1,0 +1,1413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IT asset management prototype</title>
+<meta name="claude:search" content="A clickable IT asset management prototype in plain HTML with sample data. People create purchase orders, receive and verify goods, register assets, then assign, transfer, return, repair and retire them, with a workflow guide, dashboard, reports, imports and an audit log. White rounded cards with a floating sidebar and deep green accents. Also known as an ITAM system, asset register or inventory tracker.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+:root{--green:#0f6b41;--deep:#0b4a2e;--panel:#165c3b;--bright:#6fe3a5;--wash:#f1f7f3;--bg:#e9f1ec;--ink:#13241b;--soft:#56675e;--line:#e0e9e4;--red:#b3261e;--shadow:0 6px 22px #0b4a2e12}
+*{box-sizing:border-box;min-width:0}
+html{color-scheme:light}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,'Segoe UI',sans-serif;overflow-x:clip}
+h1,h2{margin:0;color:var(--deep);font-weight:700;letter-spacing:-.02em;line-height:1.2;text-wrap:balance}h1{font-size:clamp(25px,3vw,31px)}h2{font-size:18px;font-weight:600;letter-spacing:-.01em}
+p{margin:0;max-width:72ch}a{color:var(--green);text-underline-offset:3px}button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid #35b274;outline-offset:2px}.ico{flex:none;display:block}
+.shell{display:grid;grid-template-columns:268px minmax(0,1fr);gap:28px;padding:16px 28px 16px 16px;max-width:1920px}
+.shell.slim{grid-template-columns:76px minmax(0,1fr)}
+.side{background:#fff;border-radius:26px;box-shadow:var(--shadow);position:sticky;top:16px;height:calc(100dvh - 32px);display:flex;flex-direction:column;padding:20px 12px 14px;gap:12px;z-index:9}
+.brand{display:flex;align-items:center;gap:11px;padding-inline:4px}.brand>a{display:flex;gap:11px;align-items:center;flex:1;text-decoration:none;color:var(--deep);font-weight:600;font-size:15px;line-height:1.3}
+.brand small,.me small{display:block;font-weight:400;color:var(--soft);font-size:13px}
+.logo,.ava{flex:none;width:40px;height:40px;border-radius:11px;background:var(--green);color:#fff;display:grid;place-items:center;font-weight:600;font-size:14px}.ava{border-radius:50%}
+.round{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:#fff;box-shadow:var(--shadow);display:grid;place-items:center;cursor:pointer;color:var(--deep);position:relative;text-decoration:none}.round:hover{background:var(--wash)}
+.brand .round{width:36px;height:36px;border:1px solid var(--line)}
+.dot::after{content:'';position:absolute;top:10px;right:11px;width:8px;height:8px;border-radius:50%;background:#e0483d}
+.seek{position:relative;display:block}.seek .ico{position:absolute;left:15px;top:50%;translate:0 -50%;color:var(--soft)}.seek input{padding-left:42px;border-radius:24px;border-color:transparent;background:var(--wash)}
+.menu{flex:1;overflow-y:auto;display:grid;align-content:start;gap:2px;scrollbar-width:thin;scrollbar-color:#cfddd5 transparent}
+.menu a{display:flex;align-items:center;gap:11px;padding:5px 9px;border-radius:12px;text-decoration:none;color:var(--ink);font-weight:500;min-height:42px}.menu a:hover{background:var(--wash)}
+.menu a i{flex:none;width:32px;height:32px;border-radius:9px;background:var(--wash);display:grid;place-items:center;color:var(--deep)}.menu a span{flex:1}
+.menu a[aria-current]{background:var(--green);color:#fff;box-shadow:0 6px 14px #0f6b4140}.menu a[aria-current] i{background:#ffffff24;color:#fff}
+.menu b{background:#c9f0da;color:var(--deep);border-radius:12px;font-size:13px;line-height:23px;min-width:23px;text-align:center;padding-inline:6px}.menu [aria-current] b{background:#fff}
+.group{display:flex;justify-content:space-between;align-items:center;background:none;border:0;padding:12px 10px 5px;color:var(--soft);font-weight:600;font-size:13px;cursor:pointer}.group .ico{transition:rotate .15s}.group[aria-expanded=false] .ico{rotate:-90deg}
+.me{border-top:1px solid var(--line);padding:12px 4px 0;display:grid;gap:8px;font-size:13px;color:var(--soft)}.me select{background:var(--wash);border-color:transparent;font-weight:500;color:var(--ink)}
+.slim .side .hide{display:none}.slim .brand{flex-direction:column}.slim .brand>a{flex:none}.slim .menu a{justify-content:center;padding-inline:0}
+.main{display:grid;align-content:start;gap:20px}
+.bar0{display:flex;gap:12px;align-items:center}.bar0 .seek{flex:1 1 200px;max-width:440px}.bar0 .seek input{background:#fff;box-shadow:var(--shadow)}.bar0 .sp{flex:1}.burger{display:none}
+.id{display:flex;gap:10px;align-items:center;font-weight:600;line-height:1.3}.id small{display:block;font-weight:400;font-size:13px;color:var(--soft)}
+main.wrap{display:grid;gap:20px;align-content:start;min-height:70vh}
+.head{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:end}.head>div:first-child{flex:1 1 260px;display:grid;gap:4px}.head p,.crumb{color:var(--soft)}.crumb{font-size:14px;margin-bottom:-14px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.between{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.chip{background:#fff;border-radius:14px;padding:2px 11px;font-size:13px;color:var(--ink);white-space:nowrap}
+.btn{background:#fff;border:1px solid #cbdad1;color:var(--deep);border-radius:24px;min-height:44px;padding:8px 20px;font-weight:600;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:7px}
+.btn:hover{background:var(--wash)}.btn.main{background:var(--green);border-color:var(--green);color:#fff;box-shadow:0 5px 14px #0f6b4133}.btn.main:hover{background:var(--deep)}
+.btn.risk{color:var(--red);border-color:#eebfbb}.btn.risk.main{background:var(--red);border-color:var(--red);color:#fff}.btn:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}.btn.small{min-height:38px;padding:4px 16px;font-size:14px}
+.link{background:none;border:0;padding:0;color:var(--green);text-decoration:underline;text-underline-offset:3px;cursor:pointer}.link.risk{color:var(--red)}
+input,select,textarea{width:100%;min-height:44px;border:1px solid #c6d6cc;border-radius:12px;padding:8px 13px;background:#fff;text-overflow:ellipsis}
+input[type=checkbox]{width:20px;min-height:20px;accent-color:var(--green)}textarea{min-height:84px;resize:vertical}
+label{display:grid;gap:5px;align-content:start;font-weight:500;font-size:14px;color:var(--soft)}label input,label select,label textarea{color:var(--ink);font-size:15px;font-weight:400}label small{font-weight:400;font-size:13px}
+.check{display:flex;align-items:center;gap:9px;color:var(--ink)}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));gap:16px}.full{grid-column:1/-1}
+section,.tcard,.facts,.filters{background:#fff;border-radius:22px;box-shadow:var(--shadow)}
+section{padding:22px 24px;display:grid;gap:16px;align-content:start}section .tcard{border-radius:0;box-shadow:none;margin-inline:-24px}section .tcard .pager{padding-bottom:0}
+.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;padding:16px 20px}
+.two{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:20px}.two.even{grid-template-columns:repeat(2,minmax(0,1fr))}
+.compose{display:grid;grid-template-columns:minmax(0,1fr) minmax(240px,22%);gap:20px;align-items:start}.stackv{display:grid;gap:20px}
+.summary{position:sticky;top:16px}.summary dl{margin:0;display:grid;gap:9px}.summary dl div{display:flex;justify-content:space-between;gap:12px}.summary dt{color:var(--soft)}.summary dd{margin:0;text-align:end;font-weight:500}
+.summary .total{border-top:1px solid var(--line);padding-top:14px;font-size:18px}.summary .total *{font-weight:700;color:var(--deep)}
+.tcard{overflow:hidden}.tbl{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14.500px}
+th{text-align:start;font-weight:500;color:var(--soft);background:#f8fbf9;white-space:nowrap}th button{background:none;border:0;padding:0;font-weight:500;cursor:pointer}
+th,td{padding:13px 12px;border-bottom:1px solid var(--line);vertical-align:middle}th:first-child,td:first-child{padding-left:24px}th:last-child,td:last-child{padding-right:24px}
+td a{font-weight:600;text-decoration:none;color:var(--deep);white-space:nowrap}td a:hover{text-decoration:underline}.num{text-align:end;font-variant-numeric:tabular-nums}tbody tr:hover{background:#f8fbf9}
+td input,td select{min-width:104px;min-height:42px}td input.short{min-width:84px}.compose td,.compose th,dialog td,dialog th{padding-inline:6px}.compose .tbl :is(th,td):first-child,dialog :is(th,td):first-child{padding-left:4px}
+.badge{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;font-weight:500;font-size:13px;border-radius:14px;padding:2px 11px}.badge::before{content:'';width:6px;height:6px;border-radius:50%;background:currentColor}
+.pills{display:flex;gap:9px;overflow-x:auto;padding:3px;margin:-3px;scrollbar-width:none}.pills button,.tabs a{flex:none;display:flex;gap:8px;align-items:center;background:#fff;border:1px solid #d3e0d8;border-radius:22px;min-height:42px;padding:6px 16px;font-weight:500;cursor:pointer;color:var(--ink);text-decoration:none}
+.pills b{background:#e5efe9;border-radius:11px;padding:0 8px;font-size:13px;font-weight:600;color:var(--deep)}.pills [aria-pressed=true],.tabs a[aria-current]{background:var(--green);border-color:var(--green);color:#fff}.tabs{display:flex;gap:9px;overflow-x:auto;padding:3px;margin:-3px;scrollbar-width:none}
+.pager{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;color:var(--soft);font-size:14px;padding:13px 24px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:18px 24px;margin:0;padding:22px 24px}.facts dt{font-size:13px;color:var(--soft)}.facts dd{margin:2px 0 0;font-weight:500;overflow-wrap:anywhere}
+.meter{height:7px;border-radius:4px;background:#e4ece7;min-width:80px;margin-top:6px;overflow:hidden}.meter i{display:block;height:100%;border-radius:4px;background:var(--green)}
+.flow{background:var(--deep);color:#fff;border-radius:22px;padding:24px;display:grid;gap:18px;box-shadow:0 12px 30px #0b4a2e30}.flow h2{color:#fff}.flow p{color:#bfe0cd}.flow .between>a{color:var(--bright);font-weight:600;text-decoration:none}
+.stages{display:grid;grid-template-columns:2fr 2fr 2fr;gap:18px}.stages>div{display:grid;gap:9px}.stages>div>span{color:#bfe0cd;font-size:13px;border-bottom:1px solid #ffffff24;padding-bottom:7px}.stages .pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stage{background:var(--panel);border:1px solid #ffffff1c;border-radius:16px;padding:14px;color:#fff;text-decoration:none;display:grid;gap:3px;align-content:start}.stage:hover{background:#1d6d47}.stage i{width:32px;height:32px;border-radius:9px;background:var(--bright);color:var(--deep);display:grid;place-items:center;margin-bottom:5px}.stage.zero i{background:#ffffff1f;color:#cfe6d9}
+.stage strong{font-size:27px;line-height:1.15}.stage span{font-size:14px}.stage .meter{background:#ffffff22}.stage .meter i{all:unset;display:block;height:7px;background:var(--bright)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(172px,1fr));gap:18px}.kpi{background:#fff;border-radius:20px;box-shadow:var(--shadow);padding:18px 20px;text-decoration:none;color:var(--ink);display:grid;grid-template-columns:1fr auto;gap:2px 8px;align-items:center}.kpi:hover{box-shadow:0 8px 26px #0b4a2e26}
+.kpi>span{color:var(--soft)}.kpi i,.todo i{width:36px;height:36px;border-radius:11px;display:grid;place-items:center}.kpi strong{font-size:29px;line-height:1.25;grid-column:1/-1}.kpi small{grid-column:1/-1;font-size:13px;color:var(--soft)}
+.todo{list-style:none;margin:0;padding:0}.todo li+li{border-top:1px solid var(--line)}.todo a{display:flex;gap:12px;align-items:center;padding:10px 0;text-decoration:none;color:var(--ink)}.todo a:hover span{text-decoration:underline}.todo i{flex:none}.todo small{display:block;color:var(--soft);font-size:13px}
+.loads{display:grid;gap:15px}.loads div.between{font-size:14.500px}.loads .between span{color:var(--soft)}
+.log{list-style:none;margin:0;padding:0;display:grid}.log li{display:grid;grid-template-columns:12px 1fr;gap:14px;padding-bottom:18px;position:relative}.log li::before{content:'';width:12px;height:12px;background:var(--green);margin-top:5px;border-radius:50%}
+.log li:not(:last-child)::after{content:'';position:absolute;left:5px;top:21px;bottom:-3px;width:2px;background:#cde5d8}.log p{color:var(--soft);font-size:14px}
+.note,.warn,.err{padding:11px 15px;border-radius:12px;max-width:none;font-size:14px}.note{background:#e3f4ea;color:#17513a}.warn{background:#fdf0d3;color:#6d4300}.err{background:#fde7e5;color:#8c1d18;font-weight:500}
+.empty{padding:34px 16px;text-align:center;color:var(--soft);background:#fff;border-radius:22px;max-width:none}section .empty{background:var(--wash);border-radius:14px;padding:22px}
+dialog{border:0;border-radius:24px;padding:0;width:min(640px,calc(100vw - 24px));max-height:calc(100dvh - 24px);box-shadow:0 24px 70px #04211550;color:inherit}dialog::backdrop{background:#06291a99}dialog.wide{width:min(960px,calc(100vw - 24px))}
+dialog form{display:grid;gap:18px;padding:26px}dialog .end{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+.toast{position:fixed;inset-inline:16px;bottom:22px;margin:auto;width:fit-content;max-width:calc(100% - 32px);background:var(--deep);color:#fff;border-radius:24px;padding:12px 22px;font-weight:500;z-index:20;box-shadow:var(--shadow)}
+footer{display:flex;gap:8px 20px;flex-wrap:wrap;justify-content:space-between;color:var(--soft);font-size:14px;padding:4px 4px 12px}
+pre{overflow:auto;max-height:300px;background:var(--wash);border-radius:12px;padding:14px;margin:0;font-size:13px}
+.veil{display:none}
+.stages>div{grid-template-rows:auto 1fr}.kpi{align-content:start}.compose td :is(input,select){min-width:92px;padding-inline:9px}.compose td input.short{min-width:78px}.compose td input[aria-label$=quantity]{min-width:58px}
+.compose .tbl{margin:-4px;padding:4px}.link.risk{text-decoration:none;padding:8px}
+@media(min-width:1001px){.pills,.tabs{flex-wrap:wrap}.filters{grid-template-columns:repeat(auto-fit,minmax(128px,1fr))}}
+@media(max-width:1180px){.two,.two.even,.compose{grid-template-columns:minmax(0,1fr)}.summary{position:static}}
+@media(max-width:1000px){
+ .shell,.shell.slim{grid-template-columns:minmax(0,1fr);padding:14px 16px}.burger{display:grid}.side{position:fixed;inset:10px auto 10px 10px;width:min(286px,calc(100vw - 40px));height:auto;visibility:hidden;translate:-110% 0;transition:translate .2s,visibility .2s}.open .side{visibility:visible;translate:0 0}.open .veil{display:block;position:fixed;inset:0;background:#06291a80;z-index:8;border:0}
+ .fold{display:none!important}
+}
+@media(max-width:760px){.stages{grid-template-columns:minmax(0,1fr)}.id div,.bar0 .sp{display:none}}
+@media(max-width:640px){
+ .stack thead{display:none}.stack tr{display:grid;padding:10px 20px;border-bottom:1px solid var(--line)}.stack td,.stack td:first-child,.stack td:last-child{display:grid;grid-template-columns:8.5em 1fr;gap:8px;border:0;padding:3px 0;text-align:start;align-items:center}
+ .stack td::before{content:attr(data-l);color:var(--soft)}.compose .stack tr,dialog .stack tr{padding-inline:0}section{padding:18px}section .tcard{margin-inline:-18px}.kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.kpi{padding:15px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+[hidden]{display:none!important}.soft{color:var(--soft)}.start{justify-self:start}.flip{rotate:180deg;display:block}.count{background:#e5efe9;font-weight:600}.ok{color:var(--green)}.bad{color:var(--red)}.code{font-family:monospace;font-size:14px;min-height:130px}
+.file{position:relative;font-size:15px;color:var(--deep)}.file input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}.steps li{background:var(--wash);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:8px;position:relative}
+.steps h3{margin:0;font-size:16px;font-weight:600;color:var(--deep)}.steps p{font-size:14px}.steps .btn{margin-top:auto;align-self:start}.stepno{width:32px;height:32px;border-radius:50%;background:var(--green);color:#fff;display:grid;place-items:center;font-weight:600}
+</style>
+</head>
+<body>
+<div id="app"><p style="padding:24px">Loading the asset register…</p></div>
+<dialog id="dialog"></dialog>
+<div id="toast" role="status"></div>
+<script>
+'use strict';
+// ============================================================
+// 1. ROLES AND PERMISSIONS
+// ============================================================
+const { ROLE_PERMISSIONS, ROLE_NAMES, can } = (() => {
+const ALL = ['po:write', 'grn:write', 'grn:verify', 'grn:reverse', 'asset:register', 'asset:import_legacy',
+    'asset:update', 'asset:correct', 'asset:custody', 'asset:condition', 'asset:retire', 'asset:reinstate', 'record:read',
+    'report:read', 'vendor:write', 'master:write', 'user:manage', 'audit:read'];
+const ROLE_PERMISSIONS = {
+    ADMIN: ALL,
+    PROCUREMENT: ['po:write', 'grn:write', 'vendor:write', 'record:read', 'report:read'],
+    IT_SUPPORT: ['grn:verify', 'asset:register', 'asset:update', 'asset:custody', 'asset:condition', 'asset:retire', 'record:read', 'report:read'],
+    MANAGEMENT: ['record:read', 'report:read', 'audit:read'],
+};
+const ROLE_NAMES = {
+    ADMIN: 'Administrator', PROCUREMENT: 'Procurement', IT_SUPPORT: 'IT Support', MANAGEMENT: 'Management',
+};
+const can = (user, p) => !!user && user.active && user.roles.some(r => ROLE_PERMISSIONS[r].includes(p));
+return { ROLE_PERMISSIONS, ROLE_NAMES, can };
+})();
+
+// ============================================================
+// 2. BUSINESS RULES: purchasing, receiving, onboarding and the 13 asset transitions
+// ============================================================
+const sv = (() => {
+class DomainError extends Error {
+    code;
+    constructor(code, message) {
+        super(message);
+        this.code = code;
+    }
+}
+const fail = (code, message) => { throw new DomainError(code, message); };
+function run(state, fn) {
+    const draft = structuredClone(state);
+    const result = fn(draft);
+    return { state: draft, result };
+}
+// ---------- helpers ----------
+const pad = (n, w = 2) => String(n).padStart(w, '0');
+const isoDate = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const normSerial = (s) => s.replace(/\s+/g, '').toUpperCase();
+const nextId = (s, p) => `${p}${++s.seq}`;
+const byId = (list, id, what) => list.find(x => x.id === id) ?? fail('NOT_FOUND', `${what} was not found.`);
+const need = (v, label) => (v ?? '').trim() || fail('VALIDATION_ERROR', `${label} is required.`);
+const whole = (n, label, min = 0) => Number.isInteger(n) && n >= min ? n : fail('VALIDATION_ERROR', `${label} must be a whole number of ${min} or more.`);
+function date(v, label, ctx, notBefore, beforeLabel) {
+    if (!isValidDate(v))
+        fail('VALIDATION_ERROR', `${label} must be a valid date.`);
+    if (v > isoDate(ctx.now))
+        fail('VALIDATION_ERROR', `${label} cannot be in the future.`);
+    if (notBefore && v < notBefore)
+        fail('VALIDATION_ERROR', `${label} cannot be before ${beforeLabel} (${notBefore}).`);
+    return v;
+}
+function isValidDate(v) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(v))
+        return false;
+    const [y, m, d] = v.split('-').map(Number);
+    const x = new Date(y, m - 1, d);
+    return x.getFullYear() === y && x.getMonth() === m - 1 && x.getDate() === d;
+}
+function authorize(s, ctx, p) {
+    if (!can(s.users.find(u => u.id === ctx.userId), p))
+        fail('FORBIDDEN', 'Your role does not allow this action.');
+}
+function audit(s, ctx, entity, ref, action, detail = '') {
+    s.audit.push({ id: nextId(s, 'au'), entity, ref, action, detail, userId: ctx.userId, at: ctx.now.toISOString() });
+}
+/** Asset history and audit entry are always written together with the change. */
+function record(s, ctx, a, action, from, to, reason = '') {
+    s.history.push({ id: nextId(s, 'h'), assetId: a.id, action, from, to, reason, userId: ctx.userId, at: ctx.now.toISOString() });
+    audit(s, ctx, 'Asset', a.code, action, [from && to ? `${from} → ${to}` : to || from, reason].filter(Boolean).join('. '));
+}
+const ACTIONS = {
+    assign: { label: 'Assign', from: ['Available'], permission: 'asset:custody' },
+    transfer: { label: 'Transfer', from: ['Assigned'], permission: 'asset:custody' },
+    return: { label: 'Record return', from: ['Assigned'], permission: 'asset:custody' },
+    verify: { label: 'Verify condition', from: ['Pending Verification'], permission: 'asset:condition' },
+    repairStart: { label: 'Send to repair', from: ['Available'], permission: 'asset:condition' },
+    repairEnd: { label: 'End repair', from: ['Under Repair'], permission: 'asset:condition' },
+    found: { label: 'Mark as found', from: ['Lost'], permission: 'asset:condition' },
+    relocate: { label: 'Change location', from: ['Available'], permission: 'asset:custody' },
+    lost: { label: 'Report lost', from: ['Available', 'Assigned', 'Pending Verification', 'Under Repair'], permission: 'asset:condition' },
+    retire: { label: 'Retire', from: ['Available', 'Under Repair', 'Lost'], permission: 'asset:retire' },
+    reinstate: { label: 'Reinstate', from: ['Retired'], permission: 'asset:reinstate' },
+    update: { label: 'Edit details', from: ['Available', 'Assigned', 'Pending Verification', 'Under Repair', 'Lost'], permission: 'asset:update' },
+    correct: { label: 'Correct serial or model', from: ['Available', 'Assigned', 'Pending Verification', 'Under Repair', 'Lost', 'Retired'], permission: 'asset:correct' },
+};
+const allowedActions = (s, userId, a) => Object.keys(ACTIONS).filter(k => ACTIONS[k].from.includes(a.status) && can(s.users.find(u => u.id === userId), ACTIONS[k].permission));
+function begin(s, ctx, assetId, action) {
+    authorize(s, ctx, ACTIONS[action].permission);
+    const a = byId(s.assets, assetId, 'Asset');
+    if (!ACTIONS[action].from.includes(a.status)) {
+        if (action === 'assign')
+            fail('ASSET_NOT_AVAILABLE', `${a.code} is ${a.status}. Only Available assets can be assigned.`);
+        if (action === 'retire' && a.status === 'Assigned')
+            fail('INVALID_TRANSITION', `${a.code} must be returned before it can be retired.`);
+        fail('INVALID_TRANSITION', `${ACTIONS[action].label} is not allowed while ${a.code} is ${a.status}.`);
+    }
+    return a;
+}
+function move(s, ctx, a, to, action, on, reason = '', extra = '') {
+    const from = a.status;
+    a.status = to;
+    a.statusSince = on;
+    record(s, ctx, a, action, from, extra ? `${to}, ${extra}` : to, reason);
+}
+const openAssignment = (s, assetId) => s.assignments.find(x => x.assetId === assetId && !x.endedDate);
+const custodian = (s, x) => {
+    const e = byId(s.employees, x.employeeId, 'Employee');
+    return x.type === 'Shared' ? `${byId(s.departments, x.departmentId, 'Department').name} (shared, ${e.name})` : `${e.name} (${e.code})`;
+};
+const activeEmployee = (s, id) => {
+    const e = byId(s.employees, need(id, 'Employee'), 'Employee');
+    return e.active ? e : fail('EMPLOYEE_NOT_ACTIVE', `${e.name} is inactive and cannot receive assets.`);
+};
+function assignAsset(s, ctx, assetId, i) {
+    const a = begin(s, ctx, assetId, 'assign');
+    activeEmployee(s, i.employeeId);
+    need(i.departmentId, 'Department');
+    need(i.locationId, 'Location');
+    date(i.date, 'Assigned date', ctx, a.statusSince, 'the asset became available');
+    if (openAssignment(s, a.id))
+        fail('ASSET_NOT_AVAILABLE', `${a.code} already has an active assignment.`);
+    const x = { id: nextId(s, 'as'), assetId: a.id, type: i.type, employeeId: i.employeeId, departmentId: i.departmentId, locationId: i.locationId, assignedDate: i.date, assignedBy: ctx.userId };
+    s.assignments.push(x);
+    a.locationId = i.locationId;
+    a.condition = i.condition || a.condition;
+    move(s, ctx, a, 'Assigned', 'Assigned', i.date, '', custodian(s, x));
+}
+function transferAsset(s, ctx, assetId, i) {
+    const a = begin(s, ctx, assetId, 'transfer');
+    const cur = openAssignment(s, a.id) ?? fail('INVALID_TRANSITION', `${a.code} has no active assignment.`);
+    activeEmployee(s, i.employeeId);
+    need(i.departmentId, 'Department');
+    need(i.locationId, 'Location');
+    date(i.date, 'Transfer date', ctx, cur.assignedDate, 'the current assignment');
+    if (cur.employeeId === i.employeeId && cur.departmentId === i.departmentId && cur.locationId === i.locationId && cur.type === i.type)
+        fail('VALIDATION_ERROR', 'Nothing changed. Choose a new employee, department or location.');
+    const place = (x) => `${byId(s.departments, x.departmentId, 'Department').name}, ${byId(s.locations, x.locationId, 'Location').name}`;
+    const from = `${custodian(s, cur)}, ${place(cur)}`;
+    if (cur.employeeId !== i.employeeId || cur.type !== i.type) {
+        cur.endedDate = i.date;
+        cur.endReason = 'Transferred';
+        s.assignments.push({ id: nextId(s, 'as'), assetId: a.id, type: i.type, employeeId: i.employeeId, departmentId: i.departmentId, locationId: i.locationId, assignedDate: i.date, assignedBy: ctx.userId });
+    }
+    else {
+        cur.departmentId = i.departmentId;
+        cur.locationId = i.locationId;
+    }
+    a.locationId = i.locationId;
+    record(s, ctx, a, 'Transferred', from, `${custodian(s, i)}, ${place(i)}`, i.reason);
+}
+function relocateAsset(s, ctx, assetId, locationId) {
+    const a = begin(s, ctx, assetId, 'relocate');
+    if (a.locationId === locationId)
+        fail('VALIDATION_ERROR', 'Choose a different location.');
+    const from = byId(s.locations, a.locationId, 'Location').name, to = byId(s.locations, locationId, 'Location').name;
+    a.locationId = locationId;
+    record(s, ctx, a, 'Moved', from, to);
+}
+function returnAsset(s, ctx, assetId, i) {
+    const a = begin(s, ctx, assetId, 'return');
+    const cur = openAssignment(s, a.id);
+    date(i.date, 'Return date', ctx, cur.assignedDate, 'the assigned date');
+    need(i.condition, 'Reported condition');
+    cur.endedDate = i.date;
+    cur.endReason = 'Returned';
+    cur.returnCondition = i.condition;
+    a.condition = i.condition;
+    move(s, ctx, a, 'Pending Verification', 'Returned', i.date, [`Returned by ${custodian(s, cur)}`, `Condition: ${i.condition}`, i.notes].filter(Boolean).join('. '));
+}
+function verifyAsset(s, ctx, assetId, i) {
+    const a = begin(s, ctx, assetId, 'verify');
+    date(i.date, 'Verification date', ctx, a.statusSince, 'the asset arrived for verification');
+    if (i.result === 'usable') {
+        a.locationId = need(i.locationId, 'Storage location');
+        a.condition = need(i.condition, 'Condition');
+        move(s, ctx, a, 'Available', 'Verified usable', i.date, i.note);
+    }
+    else if (i.result === 'repair') {
+        move(s, ctx, a, 'Under Repair', 'Verified, needs repair', i.date, need(i.note, 'Fault description'));
+    }
+    else {
+        if (!can(s.users.find(u => u.id === ctx.userId), 'asset:retire'))
+            fail('FORBIDDEN', 'Your role does not allow retirement.');
+        a.retiredDate = i.date;
+        a.retiredReason = `Beyond repair: ${need(i.note, 'Retirement reason')}`;
+        move(s, ctx, a, 'Retired', 'Verified, beyond repair', i.date, a.retiredReason);
+    }
+}
+function startRepair(s, ctx, assetId, i) {
+    const a = begin(s, ctx, assetId, 'repairStart');
+    date(i.date, 'Start date', ctx, a.statusSince, 'the last status change');
+    move(s, ctx, a, 'Under Repair', 'Sent to repair', i.date, need(i.fault, 'Fault description') + (i.vendor ? `. Repair vendor: ${i.vendor}` : ''));
+}
+function endRepair(s, ctx, assetId, i) {
+    const a = begin(s, ctx, assetId, 'repairEnd');
+    date(i.date, 'End date', ctx, a.statusSince, 'the repair start');
+    move(s, ctx, a, 'Pending Verification', 'Repair ended', i.date, need(i.outcome, 'Outcome'));
+}
+function reportLost(s, ctx, assetId, i) {
+    const a = begin(s, ctx, assetId, 'lost');
+    const cur = openAssignment(s, a.id);
+    date(i.date, 'Date lost', ctx, cur?.assignedDate ?? a.statusSince, 'the last status change');
+    need(i.lastLocation, 'Last known location');
+    need(i.explanation, 'Explanation');
+    const who = cur ? `. Last custodian: ${custodian(s, cur)}` : '';
+    if (cur) {
+        cur.endedDate = i.date;
+        cur.endReason = 'Lost';
+    }
+    move(s, ctx, a, 'Lost', 'Reported lost', i.date, `Last seen: ${i.lastLocation}. ${i.explanation}${who}`);
+}
+function markFound(s, ctx, assetId, i) {
+    const a = begin(s, ctx, assetId, 'found');
+    date(i.date, 'Date found', ctx, a.statusSince, 'the date it was lost');
+    move(s, ctx, a, 'Pending Verification', 'Found', i.date, `Found at ${need(i.where, 'Where it was found')}`);
+}
+const RETIRE_REASONS = ['End of life', 'Beyond repair', 'Obsolete', 'Lost and written off', 'Other'];
+function retireAsset(s, ctx, assetId, i) {
+    const a = begin(s, ctx, assetId, 'retire');
+    date(i.date, 'Retirement date', ctx, a.statusSince, 'the last status change');
+    need(i.reason, 'Reason');
+    if (i.reason === 'Other')
+        need(i.note, 'Note');
+    a.retiredDate = i.date;
+    a.retiredReason = i.note ? `${i.reason}: ${i.note}` : i.reason;
+    move(s, ctx, a, 'Retired', 'Retired', i.date, a.retiredReason);
+}
+function reinstateAsset(s, ctx, assetId, reason) {
+    const a = begin(s, ctx, assetId, 'reinstate');
+    need(reason, 'Reason');
+    delete a.retiredDate;
+    delete a.retiredReason;
+    move(s, ctx, a, 'Pending Verification', 'Reinstated', isoDate(ctx.now), reason);
+}
+function warranty(start, end, who = '') {
+    for (const v of [start, end])
+        if (v && !isValidDate(v))
+            fail('VALIDATION_ERROR', `${who}Warranty dates must be valid.`);
+    if (start && end && end < start)
+        fail('VALIDATION_ERROR', `${who}Warranty end cannot be before its start.`);
+}
+function updateAsset(s, ctx, assetId, i) {
+    const a = begin(s, ctx, assetId, 'update');
+    warranty(i.warrantyStart, i.warrantyEnd);
+    const d = [a.warrantyStart !== i.warrantyStart && `Warranty start ${a.warrantyStart || 'blank'} → ${i.warrantyStart || 'blank'}`,
+        a.warrantyEnd !== i.warrantyEnd && `Warranty end ${a.warrantyEnd || 'blank'} → ${i.warrantyEnd || 'blank'}`,
+        a.notes !== i.notes && 'Notes changed'].filter(Boolean).join('. ');
+    if (!d)
+        fail('VALIDATION_ERROR', 'Nothing changed.');
+    Object.assign(a, i);
+    record(s, ctx, a, 'Details updated', '', '', d);
+}
+function correctAsset(s, ctx, assetId, i) {
+    const a = begin(s, ctx, assetId, 'correct');
+    need(i.reason, 'Reason');
+    need(i.model, 'Model');
+    const brand = brandName(s, i.brand, 'Brand', a.brand);
+    checkSerial(s, i.serial, byId(s.categories, a.categoryId, 'Category'), '', a.id);
+    const f = (x) => `${x.brand} ${x.model}, serial ${x.serial || 'none'}`;
+    const from = f(a), n = { serial: i.serial.trim(), brand, model: i.model.trim() };
+    if (from === f(n))
+        fail('VALIDATION_ERROR', 'Nothing changed.');
+    Object.assign(a, n);
+    record(s, ctx, a, 'Record corrected', from, f(a), i.reason);
+}
+// ---------- brands ----------
+/** Records store the brand's name, always spelled as in the brand master. Matches a name or code. */
+function brandName(s, v, label = 'Brand', keep = '') {
+    const t = need(v, label).toLowerCase(), b = s.brands.find(x => x.name.toLowerCase() === t || x.code.toLowerCase() === t);
+    if (!b)
+        return fail('NOT_FOUND', `${label} "${v.trim()}" is not in the brand master.`);
+    if (!b.active && b.name !== keep)
+        fail('VALIDATION_ERROR', `${label} ${b.name} is inactive.`);
+    return b.name;
+}
+/** Builds the brand master from existing records, for data saved before the master existed. */
+function addMissingBrands(s) {
+    if (s.brands)
+        return;
+    const names = new Map(), all = [...s.pos.flatMap(p => p.lines), ...s.assets];
+    for (const x of all)
+        names.set(x.brand.toLowerCase(), names.get(x.brand.toLowerCase()) ?? x.brand);
+    for (const x of all)
+        x.brand = names.get(x.brand.toLowerCase());
+    s.brands = [...names.values()].sort().map((name, i) => ({ id: `b${i + 1}`, code: `BRD-${pad(i + 1)}`, name, active: true }));
+}
+// ---------- procurement ----------
+const outstanding = (l) => l.ordered - l.accepted - l.cancelled;
+const awaiting = (s, poLineId, exceptGrn = '') => s.grns.filter(g => g.status === 'Submitted' && g.id !== exceptGrn).flatMap(g => g.lines).filter(l => l.poLineId === poLineId).reduce((n, l) => n + l.accepted, 0);
+const poTotal = (p) => p.lines.reduce((n, l) => n + l.ordered * l.unitCost, 0);
+function refreshPo(p) {
+    if (p.status === 'Cancelled')
+        return;
+    p.status = p.lines.every(l => outstanding(l) === 0) ? 'Completed' : p.lines.some(l => l.accepted > 0) ? 'Partially Received' : 'Open';
+}
+function checkPo(s, ctx, i, exceptId = '') {
+    const number = need(i.number, 'PO number');
+    if (s.pos.some(p => p.id !== exceptId && p.number.toUpperCase() === number.toUpperCase()))
+        fail('DUPLICATE_PO', `PO ${number} already exists.`);
+    if (!byId(s.vendors, need(i.vendorId, 'Vendor'), 'Vendor').active)
+        fail('VALIDATION_ERROR', 'This vendor is inactive.');
+    date(i.date, 'PO date', ctx);
+    if (!i.lines.length)
+        fail('VALIDATION_ERROR', 'Add at least one line.');
+    i.lines.forEach((l, n) => {
+        if (!byId(s.categories, need(l.categoryId, `Line ${n + 1} category`), 'Category').active)
+            fail('VALIDATION_ERROR', `Line ${n + 1}: this category is inactive.`);
+        l.brand = brandName(s, l.brand, `Line ${n + 1} brand`);
+        need(l.model, `Line ${n + 1} model`);
+        whole(l.ordered, `Line ${n + 1} quantity`, 1);
+        if (!(l.unitCost >= 0))
+            fail('VALIDATION_ERROR', `Line ${n + 1} unit cost must be 0 or more.`);
+    });
+    return number;
+}
+function createPo(s, ctx, i) {
+    authorize(s, ctx, 'po:write');
+    const number = checkPo(s, ctx, i);
+    const p = { id: nextId(s, 'po'), number, vendorId: i.vendorId, date: i.date, currency: i.currency, status: 'Open', createdBy: ctx.userId,
+        lines: i.lines.map(l => ({ ...l, brand: l.brand.trim(), model: l.model.trim(), id: nextId(s, 'pl'), accepted: 0, cancelled: 0 })) };
+    s.pos.push(p);
+    audit(s, ctx, 'Purchase order', p.number, 'Created', `${p.lines.length} lines`);
+    return p;
+}
+const poBusy = (s, poId) => s.grns.some(g => g.poId === poId && ['Submitted', 'Verified'].includes(g.status));
+const poEditable = (s, p) => p.status === 'Open' && !s.grns.some(g => g.poId === p.id && g.status !== 'Cancelled');
+function updatePo(s, ctx, poId, i) {
+    authorize(s, ctx, 'po:write');
+    const p = byId(s.pos, poId, 'Purchase order');
+    if (!poEditable(s, p))
+        fail('INVALID_PO_STATUS', 'This PO is locked because receiving has started or it is closed.');
+    p.number = checkPo(s, ctx, i, p.id);
+    Object.assign(p, { vendorId: i.vendorId, date: i.date, currency: i.currency, lines: i.lines.map(l => ({ ...l, id: nextId(s, 'pl'), accepted: 0, cancelled: 0 })) });
+    audit(s, ctx, 'Purchase order', p.number, 'Updated');
+}
+function cancelPo(s, ctx, poId, reason) {
+    authorize(s, ctx, 'po:write');
+    const p = byId(s.pos, poId, 'Purchase order');
+    if (p.status !== 'Open' || poBusy(s, poId))
+        fail('INVALID_PO_STATUS', 'Only an Open PO with no submitted receipts can be cancelled. Use short-close instead.');
+    p.reason = need(reason, 'Reason');
+    p.status = 'Cancelled';
+    for (const g of s.grns)
+        if (g.poId === poId && g.status === 'Draft')
+            g.status = 'Cancelled';
+    audit(s, ctx, 'Purchase order', p.number, 'Cancelled', reason);
+}
+function shortClosePo(s, ctx, poId, reason) {
+    authorize(s, ctx, 'po:write');
+    const p = byId(s.pos, poId, 'Purchase order');
+    if (p.status !== 'Partially Received')
+        fail('INVALID_PO_STATUS', 'Only a Partially Received PO can be short-closed.');
+    if (s.grns.some(g => g.poId === poId && g.status === 'Submitted'))
+        fail('INVALID_PO_STATUS', 'A receipt is still waiting for verification.');
+    p.reason = need(reason, 'Reason');
+    const n = p.lines.reduce((t, l) => t + outstanding(l), 0);
+    for (const l of p.lines)
+        l.cancelled += outstanding(l);
+    for (const g of s.grns)
+        if (g.poId === poId && g.status === 'Draft')
+            g.status = 'Cancelled';
+    refreshPo(p);
+    audit(s, ctx, 'Purchase order', p.number, 'Short-closed', `${n} units cancelled. ${reason}`);
+}
+function checkGrn(s, ctx, i, grnId = '') {
+    const p = byId(s.pos, need(i.poId, 'Purchase order'), 'Purchase order');
+    if (p.status !== 'Open' && p.status !== 'Partially Received')
+        fail('INVALID_PO_STATUS', `PO ${p.number} is ${p.status} and cannot receive goods.`);
+    date(i.receivedDate, 'Receipt date', ctx, p.date, 'the PO date');
+    need(i.deliveryNote, 'Delivery note number');
+    if (!i.lines.some(l => l.accepted + l.damaged + l.rejected + l.missing > 0))
+        fail('VALIDATION_ERROR', 'Enter a quantity on at least one line.');
+    for (const l of i.lines) {
+        const pl = byId(p.lines, l.poLineId, 'PO line'), name = `${pl.brand} ${pl.model}`;
+        for (const [k, n] of [['accepted', l.accepted], ['damaged', l.damaged], ['rejected', l.rejected], ['missing', l.missing]])
+            whole(n, `${name}, ${k}`);
+        const free = outstanding(pl) - awaiting(s, pl.id, grnId);
+        if (l.accepted > free)
+            fail('PO_BALANCE_EXCEEDED', `${name}: ${l.accepted} accepted is more than the ${free} still open on the PO.`);
+        if (l.damaged + l.rejected + l.missing > 0)
+            need(l.reason, `${name}, reason for damaged, rejected or missing units`);
+    }
+}
+function saveGrn(s, ctx, i, submit, grnId = '') {
+    authorize(s, ctx, 'grn:write');
+    checkGrn(s, ctx, i, grnId);
+    let g;
+    const lines = i.lines.filter(l => l.accepted + l.damaged + l.rejected + l.missing > 0).map(l => ({ ...l, id: nextId(s, 'gl'), registered: 0 }));
+    if (grnId) {
+        g = byId(s.grns, grnId, 'Receipt');
+        if (g.status !== 'Draft')
+            fail('INVALID_GRN_STATUS', 'Only a draft receipt can be edited.');
+        Object.assign(g, { receivedDate: i.receivedDate, deliveryNote: i.deliveryNote, lines, receivedBy: ctx.userId });
+    }
+    else {
+        g = { id: nextId(s, 'gr'), number: `GRN-${pad(++s.grnSeq, 6)}`, poId: i.poId, receivedDate: i.receivedDate, deliveryNote: i.deliveryNote, status: 'Draft', receivedBy: ctx.userId, lines };
+        s.grns.push(g);
+    }
+    if (submit) {
+        g.status = 'Submitted';
+        delete g.comment;
+    }
+    audit(s, ctx, 'Goods receipt', g.number, submit ? 'Submitted' : 'Saved as draft');
+    return g;
+}
+function verifyGrn(s, ctx, grnId) {
+    authorize(s, ctx, 'grn:verify');
+    const g = byId(s.grns, grnId, 'Receipt');
+    if (g.status !== 'Submitted')
+        fail('INVALID_GRN_STATUS', `${g.number} is ${g.status}, not Submitted.`);
+    if (g.receivedBy === ctx.userId)
+        fail('GRN_SELF_VERIFICATION', 'You recorded this receipt, so another person must verify it.');
+    const p = byId(s.pos, g.poId, 'Purchase order');
+    for (const l of g.lines) {
+        const pl = byId(p.lines, l.poLineId, 'PO line');
+        if (l.accepted > outstanding(pl))
+            fail('PO_BALANCE_EXCEEDED', `${pl.brand} ${pl.model}: accepted units exceed the PO balance.`);
+        pl.accepted += l.accepted;
+    }
+    g.status = 'Verified';
+    g.verifiedBy = ctx.userId;
+    refreshPo(p);
+    audit(s, ctx, 'Goods receipt', g.number, 'Verified', `PO ${p.number} is now ${p.status}`);
+}
+function sendBackGrn(s, ctx, grnId, comment) {
+    authorize(s, ctx, 'grn:verify');
+    const g = byId(s.grns, grnId, 'Receipt');
+    if (g.status !== 'Submitted')
+        fail('INVALID_GRN_STATUS', 'Only a submitted receipt can be sent back.');
+    g.comment = need(comment, 'Comment');
+    g.status = 'Draft';
+    audit(s, ctx, 'Goods receipt', g.number, 'Sent back', comment);
+}
+function cancelGrn(s, ctx, grnId) {
+    authorize(s, ctx, 'grn:write');
+    const g = byId(s.grns, grnId, 'Receipt');
+    if (g.status !== 'Draft')
+        fail('INVALID_GRN_STATUS', 'Only a draft receipt can be cancelled.');
+    g.status = 'Cancelled';
+    audit(s, ctx, 'Goods receipt', g.number, 'Cancelled');
+}
+function reverseGrn(s, ctx, grnId, reason) {
+    authorize(s, ctx, 'grn:reverse');
+    const g = byId(s.grns, grnId, 'Receipt');
+    if (g.status !== 'Verified')
+        fail('INVALID_GRN_STATUS', 'Only a verified receipt can be reversed.');
+    if (g.lines.some(l => l.registered > 0))
+        fail('GRN_HAS_REGISTERED_ASSETS', 'Units from this receipt are already registered as assets.');
+    need(reason, 'Reason');
+    const p = byId(s.pos, g.poId, 'Purchase order');
+    for (const l of g.lines)
+        byId(p.lines, l.poLineId, 'PO line').accepted -= l.accepted;
+    g.status = 'Reversed';
+    g.comment = reason;
+    refreshPo(p);
+    audit(s, ctx, 'Goods receipt', g.number, 'Reversed', reason);
+}
+function pendingLines(s) {
+    return s.grns.filter(g => g.status === 'Verified').flatMap(grn => {
+        const po = byId(s.pos, grn.poId, 'Purchase order');
+        return grn.lines.map(line => {
+            const poLine = byId(po.lines, line.poLineId, 'PO line'), category = byId(s.categories, poLine.categoryId, 'Category');
+            return { grn, line, po, poLine, category, pending: category.tracking === 'Untracked' ? 0 : line.accepted - line.registered };
+        });
+    }).filter(x => x.pending > 0);
+}
+function checkSerial(s, serial, c, who, exceptId = '') {
+    const n = normSerial(serial);
+    if (!n) {
+        if (c.tracking === 'Serialized')
+            fail('VALIDATION_ERROR', `${who}Serial number is required for ${c.name}.`);
+        return;
+    }
+    const dup = s.assets.find(a => a.id !== exceptId && normSerial(a.serial) === n);
+    if (dup)
+        fail('DUPLICATE_SERIAL', `${who}Serial ${serial.trim()} already belongs to ${dup.code}.`);
+}
+function newAsset(s, ctx, a, since, reason) {
+    const x = { ...a, id: nextId(s, 'a'), code: `AST-${pad(++s.assetSeq, 6)}`, status: 'Available', statusSince: since, condition: 'Good', notes: '' };
+    s.assets.push(x);
+    record(s, ctx, x, 'Registered', '', 'Available', reason);
+    return x;
+}
+function registerAssets(s, ctx, grnLineId, rows) {
+    authorize(s, ctx, 'asset:register');
+    const p = pendingLines(s).find(x => x.line.id === grnLineId) ?? fail('NOT_FOUND', 'No units on this receipt line are waiting for registration.');
+    if (!rows.length)
+        fail('VALIDATION_ERROR', 'Add at least one unit.');
+    if (rows.length > p.pending)
+        fail('VALIDATION_ERROR', `Only ${p.pending} units are waiting on this line, but ${rows.length} were entered.`);
+    const out = rows.map((r, n) => {
+        const who = `Row ${n + 1}: `;
+        checkSerial(s, r.serial, p.category, who);
+        warranty(r.warrantyStart, r.warrantyEnd, who);
+        byId(s.locations, need(r.locationId, `${who}Location`), 'Location');
+        return newAsset(s, ctx, { ...r, serial: r.serial.trim(), categoryId: p.category.id, brand: p.poLine.brand, model: p.poLine.model, unitCost: p.poLine.unitCost, source: 'Purchased', grnId: p.grn.id, grnLineId: p.line.id }, isoDate(ctx.now), `${p.po.number}, ${p.grn.number}`);
+    });
+    p.line.registered += rows.length;
+    return out;
+}
+function importLegacy(s, ctx, i) {
+    authorize(s, ctx, 'asset:import_legacy');
+    const c = byId(s.categories, need(i.categoryId, 'Category'), 'Category');
+    if (c.tracking === 'Untracked')
+        fail('VALIDATION_ERROR', `${c.name} is not tracked as an asset.`);
+    need(i.legacyRef, 'Legacy reference');
+    const brand = brandName(s, i.brand);
+    need(i.model, 'Model');
+    need(i.locationId, 'Location');
+    if (!(i.unitCost >= 0))
+        fail('VALIDATION_ERROR', 'Unit cost must be 0 or more.');
+    checkSerial(s, i.serial, c, '');
+    warranty('', i.warrantyEnd);
+    return newAsset(s, ctx, { ...i, brand, serial: i.serial.trim(), warrantyStart: '', source: 'Legacy' }, isoDate(ctx.now), `Legacy register ${i.legacyRef}`);
+}
+const MASTER_NAMES = { employees: 'Employee', departments: 'Department', locations: 'Location', categories: 'Category', brands: 'Brand', vendors: 'Vendor' };
+/** Procurement maintains vendors and brands; other masters need an Administrator. */
+const masterPermission = (k) => k === 'vendors' || k === 'brands' ? 'vendor:write' : 'master:write';
+function saveMaster(s, ctx, kind, i) {
+    authorize(s, ctx, masterPermission(kind));
+    const label = MASTER_NAMES[kind], code = need(i.code, `${label} code`), name = need(i.name, 'Name');
+    const list = s[kind];
+    if (list.some(x => x.id !== i.id && x.code.toUpperCase() === code.toUpperCase()))
+        fail('DUPLICATE_CODE', `${label} code ${code} already exists.`);
+    if (kind === 'brands') {
+        const hit = (x) => [x.name, x.code].some(y => [name.toLowerCase(), code.toLowerCase()].includes(y.toLowerCase()));
+        if (s.brands.some(x => x.id !== i.id && hit(x)))
+            fail('DUPLICATE_BRAND', `Brand ${name} already exists, or its name matches another brand's code.`);
+    }
+    if (kind === 'employees') {
+        need(i.departmentId, 'Department');
+        need(i.locationId, 'Location');
+    }
+    const cur = i.id ? byId(list, i.id, label) : undefined;
+    if (cur && cur.active && !i.active && (kind === 'departments' || kind === 'locations')) {
+        const key = kind === 'departments' ? 'departmentId' : 'locationId';
+        if (s.employees.some(e => e.active && e[key] === cur.id) || s.assignments.some(x => !x.endedDate && x[key] === cur.id) ||
+            (kind === 'locations' && s.assets.some(a => a.status !== 'Retired' && a.locationId === cur.id)))
+            fail('IN_USE', `${cur.name} is in use by active employees or assets and cannot be deactivated.`);
+    }
+    if (kind === 'categories' && cur && i.tracking !== cur.tracking && s.pos.some(p => p.lines.some(l => l.categoryId === cur.id)))
+        fail('IN_USE', 'The tracking mode is locked after a category is first used.');
+    if (kind === 'brands' && cur && cur.name !== name) // a renamed brand keeps its orders and assets
+        for (const x of [...s.pos.flatMap(p => p.lines), ...s.assets])
+            if (x.brand === cur.name)
+                x.brand = name;
+    const was = cur && cur.name !== name ? `${cur.name} renamed to ` : '';
+    const rec = { ...i, code, name };
+    if (cur)
+        Object.assign(cur, rec);
+    else
+        list.push({ ...rec, id: nextId(s, kind.slice(0, 2)) });
+    audit(s, ctx, label, code, cur ? 'Updated' : 'Created', `${was}${name}${i.active ? '' : ', inactive'}`);
+}
+function saveUser(s, ctx, i) {
+    authorize(s, ctx, 'user:manage');
+    need(i.name, 'Name');
+    if (!/^\S+@\S+\.\S+$/.test(i.email))
+        fail('VALIDATION_ERROR', 'Enter a valid email address.');
+    if (!i.roles.length)
+        fail('VALIDATION_ERROR', 'Choose at least one role.');
+    if (s.users.some(u => u.id !== i.id && u.email.toLowerCase() === i.email.toLowerCase()))
+        fail('DUPLICATE_EMAIL', 'This email is already in use.');
+    if (!s.users.some(u => u.id !== i.id && u.active && u.roles.includes('ADMIN')) && !(i.active && i.roles.includes('ADMIN')))
+        fail('LAST_ADMIN', 'The last active Administrator cannot be deactivated or lose the role.');
+    if (i.id)
+        Object.assign(byId(s.users, i.id, 'User'), i);
+    else
+        s.users.push({ ...i, id: nextId(s, 'u') });
+    audit(s, ctx, 'User', i.email, i.id ? 'Updated' : 'Created', `${i.roles.map(r => ROLE_NAMES[r]).join(', ')}${i.active ? '' : ', inactive'}`);
+}
+return { DomainError, run, isoDate, normSerial, isValidDate, ACTIONS, allowedActions, openAssignment, assignAsset, transferAsset, relocateAsset, returnAsset, verifyAsset, startRepair, endRepair, reportLost, markFound, RETIRE_REASONS, retireAsset, reinstateAsset, updateAsset, correctAsset, addMissingBrands, outstanding, awaiting, poTotal, createPo, poEditable, updatePo, cancelPo, shortClosePo, saveGrn, verifyGrn, sendBackGrn, cancelGrn, reverseGrn, pendingLines, registerAssets, importLegacy, MASTER_NAMES, masterPermission, saveMaster, saveUser };
+})();
+
+// ============================================================
+// 3. SAMPLE DATA, created by running the real workflow actions
+// ============================================================
+const { buildSeed } = (() => {
+const LOC = { store: 'l4' };
+function buildSeed(today = new Date()) {
+    const s = { schema: 1, seq: 100, grnSeq: 0, assetSeq: 0, users: [], employees: [], departments: [], locations: [], categories: [], brands: [], vendors: [], pos: [], grns: [], assets: [], assignments: [], history: [], audit: [] };
+    const at = (daysAgo, hour = 10) => new Date(today.getFullYear(), today.getMonth(), today.getDate() - daysAgo, daysAgo === 0 ? 0 : hour, 15);
+    const as = (userId, daysAgo, hour) => ({ userId, now: at(daysAgo, hour) });
+    const day = (n) => sv.isoDate(at(n));
+    const ahead = (n, years) => { const d = at(n); return sv.isoDate(new Date(d.getFullYear() + years, d.getMonth(), d.getDate())); };
+    s.users = [
+        { id: 'u1', name: 'Meera Nair', email: 'meera.nair@example.com', roles: ['ADMIN'], active: true },
+        { id: 'u2', name: 'Arjun Rao', email: 'arjun.rao@example.com', roles: ['PROCUREMENT'], active: true },
+        { id: 'u3', name: 'Kavya Iyer', email: 'kavya.iyer@example.com', roles: ['IT_SUPPORT'], active: true },
+        { id: 'u4', name: 'Rohan Mehta', email: 'rohan.mehta@example.com', roles: ['MANAGEMENT'], active: true },
+        { id: 'u5', name: 'Sanjay Pillai', email: 'sanjay.pillai@example.com', roles: ['IT_SUPPORT'], active: true },
+    ];
+    const m = (id, code, name) => ({ id, code, name, active: true });
+    s.departments = [m('d1', 'FIN', 'Finance'), m('d2', 'HR', 'Human Resources'), m('d3', 'ENG', 'Engineering'), m('d4', 'SAL', 'Sales'), m('d5', 'OPS', 'Operations'), m('d6', 'IT', 'Information Technology')];
+    s.locations = [m('l1', 'BLR', 'Bengaluru Office'), m('l2', 'MUM', 'Mumbai Office'), m('l3', 'PUN', 'Pune Office'), m('l4', 'STR', 'IT Store Room')];
+    s.vendors = [m('v1', 'VEN-01', 'Northline Systems'), m('v2', 'VEN-02', 'Greenfield IT Supplies'), m('v3', 'VEN-03', 'Metro Office Tech'), m('v4', 'VEN-04', 'Clearpath Networks')];
+    s.brands = [m('b1', 'DEL', 'Dell'), m('b2', 'HPI', 'HP'), m('b3', 'LEN', 'Lenovo'), m('b4', 'SAM', 'Samsung'), m('b5', 'LGE', 'LG'), m('b6', 'BRO', 'Brother'), m('b7', 'CIS', 'Cisco'), m('b8', 'ARU', 'Aruba'), m('b9', 'LOG', 'Logitech')];
+    s.categories = [
+        { ...m('c1', 'LAP', 'Laptop'), tracking: 'Serialized' }, { ...m('c2', 'MON', 'Monitor'), tracking: 'Serialized' },
+        { ...m('c3', 'PHN', 'Mobile phone'), tracking: 'Serialized' }, { ...m('c4', 'PRN', 'Printer'), tracking: 'Serialized' },
+        { ...m('c5', 'NET', 'Network switch'), tracking: 'Serialized' }, { ...m('c6', 'DOC', 'Docking station'), tracking: 'Tagged' },
+        { ...m('c7', 'ACC', 'Accessory'), tracking: 'Untracked' },
+    ];
+    const people = ['Aarav Sharma', 'Diya Menon', 'Vikram Singh', 'Ananya Das', 'Karthik Reddy', 'Priya Kulkarni', 'Rahul Verma', 'Sneha Joshi', 'Imran Khan', 'Lakshmi Prasad', 'Nikhil Jain', 'Pooja Bhat', 'Aditya Ghosh', 'Fatima Sheikh', 'Manoj Kumar', 'Ritu Agarwal', 'Suresh Babu', 'Tanvi Shah', 'Yash Patil', 'Neha Kapoor', 'George Thomas', 'Ishita Roy', 'Harish Gowda', 'Zoya Ansari', 'Deepak Mishra', 'Swati Deshpande', 'Naveen Shetty', 'Aisha Mirza'];
+    s.employees = people.map((name, i) => ({ id: `e${i + 1}`, code: `EMP-${1001 + i}`, name, email: `${name.toLowerCase().replace(' ', '.')}@example.com`, departmentId: `d${(i % 6) + 1}`, locationId: `l${(i % 3) + 1}`, active: true }));
+    const po = (number, vendorId, ago, lines) => sv.createPo(s, as('u2', ago), {
+        number, vendorId, date: day(ago), currency: 'INR', lines: lines.map(([categoryId, brand, model, ordered, unitCost]) => ({ categoryId, brand, model, ordered, unitCost }))
+    });
+    const grn = (p, ago, note, qty, verifyAgo) => {
+        const g = sv.saveGrn(s, as('u2', ago), { poId: p.id, receivedDate: day(ago), deliveryNote: note,
+            lines: qty.map(([accepted, damaged = 0, rejected = 0, missing = 0, reason = ''], i) => ({ poLineId: p.lines[i].id, accepted, damaged, rejected, missing, reason })) }, true);
+        if (verifyAgo !== undefined)
+            sv.verifyGrn(s, as('u3', verifyAgo, 12), g.id);
+        return g;
+    };
+    let sn = 4127;
+    const register = (g, line, prefix, count, ago, years = 3) => {
+        const l = g.lines[line];
+        return sv.registerAssets(s, as('u3', ago, 15), l.id, Array.from({ length: count }, () => ({ serial: prefix ? `${prefix}${(sn += 37)}` : '', warrantyStart: g.receivedDate, warrantyEnd: ahead(ago, years), locationId: LOC.store })));
+    };
+    // Legacy assets that existed before the system
+    const old = [['c1', 'Dell', 'Latitude 5490', 'DL54'], ['c1', 'Dell', 'Latitude 5490', 'DL54'], ['c1', 'HP', 'ProBook 440 G5', 'HPB4'], ['c4', 'HP', 'LaserJet M404', 'HLJ4'], ['c2', 'Dell', 'P2419H', 'DP24'], ['c5', 'Cisco', 'Catalyst 2960', 'CC29']];
+    const legacy = old.map(([categoryId, brand, model, p], i) => sv.importLegacy(s, as('u1', 190), { legacyRef: `REG-2021-${101 + i}`, categoryId, brand, model, serial: `${p}${(sn += 37)}`, locationId: LOC.store, unitCost: 0, warrantyEnd: ahead(190, 0) }));
+    const p1 = po('PO-2026-0041', 'v1', 180, [['c1', 'Dell', 'Latitude 5450', 20, 78500], ['c2', 'Dell', 'P2425H', 20, 15200]]);
+    const g1 = grn(p1, 170, 'DN-88120', [[12], [20]], 169), g2 = grn(p1, 158, 'DN-88391', [[8]], 157);
+    const laptops = [...register(g1, 0, 'DL', 12, 168), ...register(g2, 0, 'DL', 8, 156)], monitors = register(g1, 1, 'DM', 20, 167);
+    const p2 = po('PO-2026-0058', 'v2', 140, [['c1', 'Lenovo', 'ThinkPad E14', 10, 71900], ['c6', 'Lenovo', 'USB-C Dock Gen 2', 10, 13400], ['c7', 'Logitech', 'M185 Mouse', 30, 650]]);
+    const g3 = grn(p2, 131, 'GF-20714', [[10], [10], [30]], 130);
+    const thinkpads = register(g3, 0, 'LN', 10, 129), docks = register(g3, 1, '', 10, 129);
+    const p9 = po('PO-2026-0063', 'v3', 118, [['c4', 'Brother', 'HL-L6400', 5, 34800]]);
+    const g4 = grn(p9, 104, 'MOT-5512', [[3, 0, 0, 2, 'Two units not in the delivery']], 103);
+    const printers = register(g4, 0, 'BR', 3, 102);
+    sv.shortClosePo(s, as('u2', 95), p9.id, 'Vendor discontinued this model');
+    const p3 = po('PO-2026-0070', 'v3', 98, [['c3', 'Samsung', 'Galaxy A55', 12, 36900], ['c4', 'HP', 'LaserJet Pro 4004', 3, 28700]]);
+    const g5 = grn(p3, 90, 'MOT-5630', [[12], [2, 1, 0, 0, 'Casing cracked in transit']], 89), g6 = sv.saveGrn(s, as('u2', 78), { poId: p3.id, receivedDate: day(78), deliveryNote: 'MOT-5688', lines: [{ poLineId: p3.lines[1].id, accepted: 1, damaged: 0, rejected: 0, missing: 0, reason: '' }] }, true);
+    sv.verifyGrn(s, as('u5', 77), g6.id);
+    const phones = register(g5, 0, 'SM', 12, 88, 1);
+    printers.push(...register(g5, 1, 'HP', 2, 88), ...register(g6, 0, 'HP', 1, 76));
+    const p8 = po('PO-2026-0074', 'v4', 85, [['c5', 'Aruba', 'Instant On 1930', 6, 24500]]);
+    sv.cancelPo(s, as('u2', 82), p8.id, 'Replaced by a larger order');
+    const p4 = po('PO-2026-0082', 'v4', 55, [['c5', 'Aruba', 'CX 6100', 4, 92000], ['c1', 'HP', 'EliteBook 840 G11', 8, 96400]]);
+    const g7 = grn(p4, 40, 'CP-3307', [[2], [5, 0, 1, 0, 'Wrong keyboard layout']], 39);
+    const elite = register(g7, 1, 'HE', 5, 38);
+    const p5 = po('PO-2026-0088', 'v1', 24, [['c2', 'LG', '27UP600', 10, 26900]]);
+    grn(p5, 12, 'DN-90217', [[6]], 11);
+    grn(p5, 2, 'DN-90344', [[3, 1, 0, 0, 'Panel scratched']]);
+    const p6 = po('PO-2026-0091', 'v2', 14, [['c1', 'Lenovo', 'ThinkPad T14', 15, 104500], ['c6', 'Lenovo', 'USB-C Dock Gen 2', 15, 13400]]);
+    grn(p6, 1, 'GF-21180', [[8], [8]]);
+    po('PO-2026-0094', 'v3', 4, [['c3', 'Samsung', 'Galaxy A55', 10, 36500], ['c4', 'Brother', 'HL-L6400', 2, 35200], ['c7', 'Logitech', 'K120 Keyboard', 20, 780]]);
+    // Custody
+    const give = (assetId, e, ago, by = 'u3', type = 'Individual') => {
+        const p = s.employees[e % s.employees.length];
+        sv.assignAsset(s, as(by, ago, 16), assetId, { type, employeeId: p.id, departmentId: p.departmentId, locationId: p.locationId, date: day(ago), condition: 'Good' });
+    };
+    laptops.slice(0, 18).forEach((a, i) => give(a.id, i, 150 - i * 2, i % 3 ? 'u3' : 'u5'));
+    monitors.slice(0, 15).forEach((a, i) => give(a.id, i, 149 - i * 2));
+    thinkpads.slice(0, 8).forEach((a, i) => give(a.id, 18 + i, 122 - i * 3, 'u5'));
+    docks.slice(0, 7).forEach((a, i) => give(a.id, 18 + i, 120 - i * 3));
+    phones.slice(0, 9).forEach((a, i) => give(a.id, i * 3 + 1, 84 - i * 4));
+    printers.slice(0, 4).forEach((a, i) => give(a.id, i + 2, 74 - i, 'u3', 'Shared'));
+    elite.slice(0, 2).forEach((a, i) => give(a.id, 26 + i, 34 - i));
+    const back = (id, ago, condition, notes = '') => sv.returnAsset(s, as('u3', ago, 11), id, { date: day(ago), condition, notes });
+    const check = (id, ago, result, note = '') => sv.verifyAsset(s, as('u5', ago, 14), id, { result, note, condition: 'Good', locationId: LOC.store, date: day(ago) });
+    const pass = (id, e, ago, reason) => { const p = s.employees[e]; sv.transferAsset(s, as('u3', ago, 11), id, { type: 'Individual', employeeId: p.id, departmentId: p.departmentId, locationId: p.locationId, date: day(ago), condition: 'Good', reason }); };
+    back(laptops[3].id, 70, 'Good', 'Charger returned');
+    check(laptops[3].id, 69, 'usable');
+    give(laptops[3].id, 25, 62);
+    pass(laptops[7].id, 20, 58, 'Role change');
+    pass(monitors[4].id, 22, 45, 'Desk move');
+    back(laptops[9].id, 33, 'Fair', 'Battery drains quickly');
+    check(laptops[9].id, 32, 'repair', 'Battery replacement');
+    back(thinkpads[2].id, 47, 'Poor');
+    check(thinkpads[2].id, 46, 'beyond', 'Liquid damage to main board');
+    back(laptops[12].id, 13, 'Good', 'Charger missing');
+    back(phones[4].id, 3, 'Fair', 'Scratched screen');
+    back(monitors[10].id, 1, 'Good');
+    sv.reportLost(s, as('u3', 21), phones[6].id, { date: day(22), lastLocation: 'Mumbai Office', explanation: 'Left in a taxi, police report filed' });
+    sv.startRepair(s, as('u5', 18), docks[8].id, { fault: 'No display output', vendor: 'Greenfield IT Supplies', date: day(18) });
+    sv.startRepair(s, as('u5', 52), legacy[3].id, { fault: 'Paper feed fault', vendor: 'Metro Office Tech', date: day(52) });
+    sv.endRepair(s, as('u5', 41), legacy[3].id, { outcome: 'Rollers replaced', date: day(41) });
+    check(legacy[3].id, 40, 'usable');
+    sv.retireAsset(s, as('u1', 66), legacy[0].id, { date: day(66), reason: 'End of life', note: '' });
+    sv.retireAsset(s, as('u1', 66), legacy[1].id, { date: day(66), reason: 'End of life', note: '' });
+    sv.retireAsset(s, as('u1', 30), legacy[4].id, { date: day(30), reason: 'Obsolete', note: 'No digital input' });
+    const left = s.employees[16];
+    sv.saveMaster(s, as('u1', 6), 'employees', { ...left, active: false });
+    return s;
+}
+return { buildSeed };
+})();
+
+// ============================================================
+// 4. CSV IMPORTS
+// ============================================================
+const { IMPORTS, previewImport, applyImport } = (() => {
+const { DomainError, createPo, importLegacy, isoDate, run, saveMaster } = sv;
+const find = (list, v, label) => list.find(x => [x.code, x.name].some(y => y.toLowerCase() === v.toLowerCase()))?.id ?? bad(`${label} "${v}" was not found.`);
+const bad = (m) => { throw new DomainError('VALIDATION_ERROR', m); };
+const number = (v, label) => v !== '' && Number.isFinite(Number(v)) ? Number(v) : bad(`${label} must be a number.`);
+const IMPORTS = {
+    pos: {
+        title: 'Purchase orders', intro: 'One row per PO line. Rows with the same PO number become one order.', group: 'po_number',
+        columns: ['po_number', 'vendor', 'po_date', 'currency', 'category', 'brand', 'model', 'quantity', 'unit_cost'],
+        sample: n => [['PO-2026-0101', 'Northline Systems', isoDate(n), 'INR', 'Laptop', 'Dell', 'Latitude 5450', '5', '78500'], ['PO-2026-0101', 'Northline Systems', isoDate(n), 'INR', 'Monitor', 'Dell', 'P2425H', '5', '15200'], ['PO-2026-0102', 'Metro Office Tech', isoDate(n), 'INR', 'Printer', 'HP', 'LaserJet Pro 4004', '2', '28700']],
+        apply: (d, c, rows) => {
+            const h = rows[0];
+            if (rows.some(r => r.vendor !== h.vendor || r.po_date !== h.po_date || r.currency !== h.currency))
+                bad('Vendor, date and currency must match on every row of one PO.');
+            createPo(d, c, { number: h.po_number, vendorId: find(d.vendors, h.vendor, 'Vendor'), date: h.po_date, currency: /^[A-Z]{3}$/.test(h.currency) ? h.currency : bad('Currency must be a 3-letter code.'),
+                lines: rows.map(r => ({ categoryId: find(d.categories, r.category, 'Category'), brand: r.brand, model: r.model, ordered: number(r.quantity, 'Quantity'), unitCost: number(r.unit_cost, 'Unit cost') })) });
+        },
+    },
+    employees: {
+        title: 'Employees', intro: 'New Employee IDs are added and existing ones are updated. Nobody is deleted.',
+        columns: ['employee_id', 'name', 'email', 'department', 'location'],
+        sample: () => [['EMP-1101', 'Kiran Rane', 'kiran.rane@example.com', 'Finance', 'Mumbai Office'], ['EMP-1102', 'Leela Varma', 'leela.varma@example.com', 'Engineering', 'Pune Office']],
+        apply: (d, c, [r]) => {
+            const e = d.employees.find(x => x.code.toUpperCase() === r.employee_id.toUpperCase());
+            saveMaster(d, c, 'employees', { id: e?.id, code: r.employee_id, name: r.name, email: r.email, departmentId: find(d.departments, r.department, 'Department'), locationId: find(d.locations, r.location, 'Location'), active: e?.active ?? true });
+        },
+    },
+    legacy: {
+        title: 'Legacy assets', intro: 'For assets you already own that have no PO or GRN. Each needs a reference from the old register.',
+        columns: ['legacy_reference', 'category', 'brand', 'model', 'serial_number', 'location', 'unit_cost', 'warranty_end'],
+        sample: () => [['REG-2020-011', 'Laptop', 'HP', 'ProBook 450 G7', 'LEG-77120', 'IT Store Room', '0', ''], ['REG-2020-012', 'Monitor', 'LG', '24MK600', 'LEG-77121', 'IT Store Room', '0', '']],
+        apply: (d, c, [r]) => { importLegacy(d, c, { legacyRef: r.legacy_reference, categoryId: find(d.categories, r.category, 'Category'), brand: r.brand, model: r.model, serial: r.serial_number, locationId: find(d.locations, r.location, 'Location'), unitCost: number(r.unit_cost || '0', 'Unit cost'), warrantyEnd: r.warranty_end }); },
+    },
+};
+const groups = (kind, rows) => {
+    const key = IMPORTS[kind].group, m = new Map();
+    rows.forEach((r, i) => { const k = key ? r[key] : String(i); m.set(k, [...(m.get(k) ?? []), i]); });
+    return [...m.values()];
+};
+/** Checks every row against a scratch copy. Nothing in the real state changes. */
+function previewImport(state, ctx, kind, table) {
+    const { columns, apply } = IMPORTS[kind], [head = [], ...body] = table;
+    const h = head.map(x => x.toLowerCase()), missing = columns.filter(c => !h.includes(c));
+    if (missing.length)
+        return { header: `Missing columns: ${missing.join(', ')}. Start from the template.`, rows: [], valid: false };
+    if (!body.length)
+        return { header: 'The file has headings but no rows.', rows: [], valid: false };
+    if (body.length > 500)
+        return { header: 'This prototype takes up to 500 rows per file.', rows: [], valid: false };
+    const recs = body.map(b => Object.fromEntries(columns.map(c => [c, b.at(h.indexOf(c)) ?? '']))), errors = recs.map(() => '');
+    let scratch = state;
+    for (const g of groups(kind, recs)) {
+        try {
+            scratch = run(scratch, d => apply(d, ctx, g.map(i => recs[i]))).state;
+        }
+        catch (e) {
+            if (!(e instanceof DomainError))
+                throw e;
+            for (const i of g)
+                errors[i] = e.message;
+        }
+    }
+    return { header: '', rows: recs.map((r, i) => ({ cells: columns.map(c => r[c]), error: errors[i] })), valid: errors.every(e => !e) };
+}
+function applyImport(d, ctx, kind, p) {
+    const recs = p.rows.map(r => Object.fromEntries(IMPORTS[kind].columns.map((c, i) => [c, r.cells[i]])));
+    for (const g of groups(kind, recs))
+        IMPORTS[kind].apply(d, ctx, g.map(i => recs[i]));
+}
+return { IMPORTS, previewImport, applyImport };
+})();
+
+// ============================================================
+// 5. SCREEN HELPERS
+// html`...` escapes every value, so data can never run as markup.
+// ============================================================
+class Raw { constructor(s) { this.s = s; } }
+const raw = s => new Raw(s);
+const esc = v => String(v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const out = v => v === null || v === undefined || v === false || v === true ? '' : Array.isArray(v) ? v.map(out).join('') : v instanceof Raw ? v.s : esc(v);
+const html = (parts, ...vals) => raw(parts.reduce((a, p, i) => a + p + (i < vals.length ? out(vals[i]) : ''), ''));
+const $ = id => document.getElementById(id);
+
+const ICONS = {
+  dashboard: 'M3 3h6v6H3zM11 3h6v4h-6zM11 9h6v8h-6zM3 11h6v6H3z', order: 'M5 3h10v14l-2.5-1.5L10 17l-2.5-1.5L5 17zM8 7h4M8 10h4', plus: 'M10 4v12M4 10h12',
+  receipt: 'M3 11l2-7h10l2 7v5H3zM3 11h4l1.5 2h3L13 11h4', tag: 'M3 4h7l7 7-6 6-8-8zM6.5 7.5h.01', box: 'M10 3l7 3.5v7L10 17l-7-3.5v-7zM3 6.5l7 3.5 7-3.5M10 10v7',
+  shield: 'M10 3l6 2v5c0 4-3 6-6 7-3-1-6-3-6-7V5zM7.5 10l2 2 3.5-4', chart: 'M4 17V9M10 17V3M16 17v-6', log: 'M4 3h12v14H4zM7 7h6M7 10h6M7 13h3',
+  upload: 'M10 13V4M6.5 7.5L10 4l3.5 3.5M4 13v3h12v-3', data: 'M3 5h14M3 10h14M3 15h14M7 3v14', people: 'M7 9a3 3 0 100-6 3 3 0 000 6zM2 17c0-3 2-5 5-5s5 2 5 5M13 3.5a3 3 0 010 5M14.5 12.5c2 .5 3.5 2 3.5 4.5',
+  person: 'M10 9a3 3 0 100-6 3 3 0 000 6zM4 17c0-3 2.5-5 6-5s6 2 6 5', wrench: 'M12 8l5-5M16 7a4 4 0 01-5 5l-5 5-3-3 5-5a4 4 0 015-5l-2 2 3 3z', bell: 'M5 14V9a5 5 0 0110 0v5l1.5 1h-13zM8.5 17h3',
+  search: 'M9 15A6 6 0 109 3a6 6 0 000 12zM13.5 13.5L17 17', clock: 'M10 17a7 7 0 100-14 7 7 0 000 14zM10 6v4l3 2', alert: 'M10 3l8 14H2zM10 8v4M10 14.5h.01', side: 'M12 5l-5 5 5 5M4 4v12', menu: 'M3 5h14M3 10h14M3 15h14',
+  down: 'M5 8l5 5 5-5', archive: 'M3 4h14v4H3zM4.5 8v9h11V8M8 11h4', swap: 'M3 7h13l-3-3M17 13H4l3 3',
+};
+const icon = (n, size = 18) => raw(`<svg class="ico" width="${size}" height="${size}" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${ICONS[n]}"/></svg>`);
+
+// Text colour and soft background for each status
+const TONES = { good: ['#0b6b3f', '#dff5e8'], wait: ['#875300', '#fdf0d3'], work: ['#9a4513', '#fce8dc'], bad: ['#b3261e', '#fde7e5'], off: ['#55645c', '#e9eeeb'], calm: ['#1c6470', '#ddf1f3'] };
+const STATUS_TONE = {
+  Assigned: 'good', Available: 'calm', 'Pending Verification': 'wait', 'Under Repair': 'work', Lost: 'bad', Retired: 'off', Open: 'calm', 'Partially Received': 'wait', Completed: 'good', Cancelled: 'off',
+  Draft: 'off', Submitted: 'wait', Verified: 'good', Reversed: 'bad', Active: 'good', Inactive: 'off',
+};
+const tone = t => raw(`style="color:${TONES[t][0]};background:${TONES[t][1]}"`);
+const badge = s => html`<span class="badge" ${tone(STATUS_TONE[s] ?? 'off')}>${s}</span>`;
+
+const dateFmt = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+const fmtDate = v => { if (!v) return 'Not recorded'; const [y, m, d] = v.split('-').map(Number); return dateFmt.format(new Date(y, m - 1, d)).replace(/ /g, '\u00a0'); };
+const fmtTime = iso => new Date(iso).toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+const money = (n, currency = 'INR') => new Intl.NumberFormat(currency === 'INR' ? 'en-IN' : 'en-US', { style: 'currency', currency, maximumFractionDigits: 2, minimumFractionDigits: 0 }).format(n);
+const nameOf = (list, id) => list.find(x => x.id === id)?.name ?? '';
+const today = () => sv.isoDate(new Date());
+const daysBetween = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5);
+const toNum = v => (v ?? '').trim() === '' ? 0 : Number(v);
+const pairs = list => list.map(x => [x.id, x.name]);
+const brandList = keep => S.brands.filter(b => b.active || b.name === keep).map(b => [b.name, b.name]).sort((a, b) => a[0].localeCompare(b[0]));
+const active = (list, keep) => pairs(list.filter(x => x.active || x.id === keep));
+
+// ---------- CSV ----------
+const csvCell = v => { let t = String(v); if (typeof v === 'string' && /^[=+\-@\t\r]/.test(t)) t = `'${t}`; return /[",\r\n]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t; };
+const toCsv = rows => rows.map(r => r.map(csvCell).join(',')).join('\r\n');
+function parseCsv(text) {
+  const rows = []; let row = [], cur = '', quoted = false; const t = text.replace(/^\uFEFF/, '');
+  for (let i = 0; i < t.length; i++) {
+    const c = t[i];
+    if (quoted) { if (c === '"') { if (t[i + 1] === '"') { cur += '"'; i++; } else quoted = false; } else cur += c; }
+    else if (c === '"') quoted = true;
+    else if (c === ',') { row.push(cur); cur = ''; }
+    else if (c === '\n') { row.push(cur); rows.push(row); row = []; cur = ''; }
+    else if (c !== '\r') cur += c;
+  }
+  if (cur || row.length) { row.push(cur); rows.push(row); }
+  return rows.map(r => r.map(x => x.trim())).filter(r => r.some(Boolean));
+}
+async function saveCsv(name, rows) {
+  const text = toCsv(rows), filename = `${name}.csv`;
+  const copyBox = () => openDialog({ title: filename, wide: true, close: true, body: () => html`<p>Saving a file is not available here. Copy the text into a file named ${filename}.</p><pre tabindex="0">${text}</pre><button type="button" class="btn main start" data-do="copy">Copy text</button>`, copy: text });
+  if (window.claude?.use) {
+    let d = null;
+    try { d = downloads ?? await window.claude.use('downloads'); } catch { /* use the copy box */ }
+    if (!d) return copyBox();
+    try { await d.save({ filename, data: '\uFEFF' + text }); toast(`${filename} is ready`); } catch { copyBox(); }
+    return;
+  }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\uFEFF' + text], { type: 'text/csv' })); a.download = filename;
+  document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); toast(`${filename} saved`);
+}
+let downloads = null;
+window.claude?.use?.('downloads').then(d => { downloads = d; }).catch(() => {});
+
+// ============================================================
+// 6. APP STATE
+// ============================================================
+const KEY = 'itam-prototype-v1';
+let S, userId;                         // all records, and who is signed in
+(function load() {
+  try { const x = JSON.parse(localStorage.getItem(KEY) ?? 'null'); if (x?.state?.schema === 1 && x.state.users.some(u => u.id === x.userId && u.active)) { S = x.state; userId = x.userId; sv.addMissingBrands(S); } } catch { /* storage unavailable */ }
+  if (!S) { S = buildSeed(); userId = 'u1'; }
+})();
+const persist = () => { try { localStorage.setItem(KEY, JSON.stringify({ state: S, userId })); } catch { /* keep working without storage */ } };
+const me = () => S.users.find(u => u.id === userId);
+const may = p => can(me(), p);
+
+const NO_ASSET_FILTER = { q: '', status: '', categoryId: '', brand: '', departmentId: '', locationId: '', vendorId: '', warranty: '' };
+const F = { po: { q: '', status: '', vendor: '' }, grn: { status: '' }, asset: { ...NO_ASSET_FILTER }, rep: { q: '', dep: '', from: '', to: '' }, master: { q: '' }, audit: { q: '', e: '', u: '' }, menu: { q: '' } };
+const T = {};                          // sort and page of each table
+const X = {};                          // rows behind each table, for export
+const UI = { slim: false, shut: [] };
+let PO = null, IMP = { kind: '', text: '', preview: null, error: '' }, pageError = '';
+
+/** Runs one all-or-nothing change. Returns an error message, or '' on success. */
+function act(fn, done) {
+  try {
+    S = sv.run(S, d => fn(d, { userId, now: new Date() })).state;
+    if (!me().active) userId = S.users.find(u => u.active && u.roles.includes('ADMIN')).id;
+    pageError = ''; persist(); render(); toast(done); return '';
+  } catch (e) { if (e instanceof sv.DomainError) return e.message; throw e; }
+}
+let toastTimer;
+function toast(m) { $('toast').innerHTML = html`<div class="toast">${m}</div>`.s; clearTimeout(toastTimer); toastTimer = setTimeout(() => { $('toast').innerHTML = ''; }, 3500); }
+const go = h => { if (location.hash === `#${h}`) render(); else location.hash = h; };
+
+// ============================================================
+// 7. SHARED PARTS: heading, facts, status tabs, table, form fields
+// Parts marked data-live are the only ones redrawn while you type.
+// ============================================================
+const head = (title, sub, buttons = '') => html`<div class="head"><div><h1>${title}</h1>${sub && html`<p>${sub}</p>`}</div><div class="row">${buttons}</div></div>`;
+const page = (...x) => html`<main class="wrap">${x}</main>`;
+const facts = items => html`<dl class="facts">${items.map(([k, v]) => html`<div><dt>${k}</dt><dd>${v || 'Not recorded'}</dd></div>`)}</dl>`;
+const pills = (f, items) => { const [a, b] = f.split('.'); return html`<div class="pills" id="pills-${a}" data-live role="group" aria-label="Status">${items.map(([v, l, n]) => html`<button id="pill-${a}-${v.replace(/ /g, '-') || 'all'}" aria-pressed="${F[a][b] === v ? 'true' : 'false'}" data-do="pill" data-f="${f}" data-v="${v}">${l}<b>${n}</b></button>`)}</div>`; };
+const statusPills = (f, list, statuses) => pills(f, [['', 'All', list.length], ...statuses.map(x => [x, x, list.filter(r => r.status === x).length])]);
+const fSearch = (f, label, hint = '') => { const [a, b] = f.split('.'); return html`<label>${label}<input id="f-${a}-${b}" data-f="${f}" value="${F[a][b]}" placeholder="${hint}"></label>`; };
+const fDate = (f, label) => { const [a, b] = f.split('.'); return html`<label>${label}<input id="f-${a}-${b}" type="date" data-f="${f}" value="${F[a][b]}"></label>`; };
+const options = (list, cur) => list.map(([v, l]) => html`<option value="${v}" ${v === cur && raw('selected')}>${l}</option>`);
+const fSelect = (f, label, list) => { const [a, b] = f.split('.'); return html`<label>${label}<select id="f-${a}-${b}" data-f="${f}"><option value="">All</option>${options(list, F[a][b])}</select></label>`; };
+const tabs = (base, cur, items) => html`<nav class="tabs" aria-label="Sections">${items.map(([k, l]) => html`<a href="#${base}-${k}" ${k === cur && raw('aria-current="page"')}>${l}</a>`)}</nav>`;
+const assetLink = a => html`<a href="#asset-${a.code}">${a.code}</a>`;
+
+/** cols: { k key, l label, v value for sort and export, show optional display, num right-aligned } */
+function table(id, rows, cols, { empty = 'Nothing to show.', size = 15, file = '', sort = null } = {}) {
+  const t = T[id] ??= { sort, page: 0 }, c = cols.find(x => x.k === t.sort?.[0]);
+  const list = c ? [...rows].sort((a, b) => { const x = c.v(a), y = c.v(b); return (typeof x === 'number' && typeof y === 'number' ? x - y : String(x).localeCompare(String(y), undefined, { numeric: true })) * t.sort[1]; }) : rows;
+  X[id] = () => [cols.filter(x => !x.skip).map(x => x.l), ...list.map(r => cols.filter(x => !x.skip).map(x => x.v(r)))];
+  const pages = Math.max(1, Math.ceil(list.length / size)), p = t.page = Math.min(t.page, pages - 1);
+  if (!rows.length) return html`<div id="t-${id}" data-live><p class="empty">${empty}</p></div>`;
+  return html`<div class="tcard" id="t-${id}" data-live><div class="tbl"><table class="stack">
+    <thead><tr>${cols.map(x => { const on = t.sort?.[0] === x.k; return html`<th class="${x.num ? 'num' : ''}" ${on && raw(`aria-sort="${t.sort[1] > 0 ? 'ascending' : 'descending'}"`)}><button type="button" id="s-${id}-${x.k}" data-do="sort" data-t="${id}" data-k="${x.k}">${x.l}${on ? (t.sort[1] > 0 ? ' ↑' : ' ↓') : ''}</button></th>`; })}</tr></thead>
+    <tbody>${list.slice(p * size, (p + 1) * size).map(r => html`<tr>${cols.map(x => html`<td data-l="${x.l}" class="${x.num ? 'num' : ''}">${x.show ? x.show(r) : html`<span>${x.v(r)}</span>`}</td>`)}</tr>`)}</tbody></table></div>
+    <div class="pager"><span>${rows.length} ${rows.length === 1 ? 'record' : 'records'}${pages > 1 ? `, page ${p + 1} of ${pages}` : ''}</span><span class="row">
+      ${pages > 1 && html`<button class="btn small" id="prev-${id}" ${!p && raw('disabled')} data-do="page" data-t="${id}" data-n="-1">Previous</button><button class="btn small" id="next-${id}" ${p >= pages - 1 && raw('disabled')} data-do="page" data-t="${id}" data-n="1">Next</button>`}
+      ${file && html`<button class="btn small" data-do="export" data-t="${id}" data-file="${file}">Export CSV</button>`}</span></div></div>`;
+}
+/** fields: { k, l label, t text|date|email|select|area, o options, hint, full } */
+const inputs = (fields, v) => html`<div class="form">${fields.map(f => { const id = `f-${f.k}`, val = v[f.k] ?? ''; return html`<label for="${id}" class="${f.full || f.t === 'area' ? 'full' : ''}"><span>${f.l}</span>${
+  f.t === 'select' ? html`<select id="${id}" name="${f.k}"><option value="">Choose</option>${options(f.o, val)}</select>` : f.t === 'area' ? html`<textarea id="${id}" name="${f.k}">${raw('\n')}${val}</textarea>` : html`<input id="${id}" name="${f.k}" type="${f.t ?? 'text'}" value="${val}">`}${f.hint && html`<small>${f.hint}</small>`}</label>`; })}</div>`;
+
+// ============================================================
+// 8. DIALOGS
+// ============================================================
+let D = null;
+/** d: { title, intro, fields(v), body(v), v, submit, risk, wide, derive(v, key), redraw, onSubmit(v) returns error text } */
+function openDialog(d) {
+  D = { v: {}, error: '', ...d }; const el = $('dialog'); drawDialog();
+  if (!el.open) el.showModal();
+  el.querySelector('input,select,textarea')?.focus();
+}
+function drawDialog() {
+  const el = $('dialog'), keep = focusState();
+  el.className = D.wide ? 'wide' : ''; el.setAttribute('aria-label', D.title);
+  el.innerHTML = html`<form novalidate><h2>${D.title}</h2>${D.intro && html`<p>${D.intro}</p>`}${D.body ? D.body(D.v) : D.fields ? inputs(D.fields(D.v), D.v) : ''}
+    <p class="err" role="alert" id="dlg-err" ${!D.error && raw('hidden')}>${D.error}</p>
+    <div class="end"><button type="button" class="btn" data-do="close">${D.close ? 'Close' : 'Cancel'}</button>${D.extra}${!D.close && html`<button class="btn main ${D.risk ? 'risk' : ''}">${typeof D.submit === 'function' ? D.submit(D.v) : D.submit ?? 'Save'}</button>`}</div></form>`.s;
+  restoreFocus(keep);
+}
+const closeDialog = () => { D = null; const el = $('dialog'); if (el.open) el.close(); el.innerHTML = ''; };
+function submitDialog(alt) {
+  const mine = D, e = (alt ?? D.onSubmit)(D.v);
+  if (e) { D.error = e; drawDialog(); $('dlg-err').scrollIntoView({ block: 'nearest' }); } else if (D === mine) closeDialog();
+}
+const askReason = (title, submit, label, done, fn, intro = '', risk = true) => openDialog({ title, submit, intro, risk, fields: () => [{ k: 'reason', l: label, t: 'area' }], onSubmit: v => act((d, c) => fn(d, c, v.reason), done) });
+
+// ============================================================
+// 9. SCREENS
+// ============================================================
+const STATUSES = ['Assigned', 'Available', 'Pending Verification', 'Under Repair', 'Lost', 'Retired'];
+const poOf = a => S.pos.find(p => p.id === S.grns.find(g => g.id === a.grnId)?.poId);
+const units = (p, k) => p.lines.reduce((n, l) => n + l[k], 0);
+const openOrders = () => S.pos.filter(p => p.status === 'Open' || p.status === 'Partially Received');
+const custodianOf = a => { const x = sv.openAssignment(S, a.id); if (!x) return ''; const e = nameOf(S.employees, x.employeeId); return x.type === 'Shared' ? `${nameOf(S.departments, x.departmentId)}, shared (${e})` : e; };
+const countOf = (st, c = '') => S.assets.filter(a => a.status === st && (!c || a.categoryId === c)).length;
+const pendingUnits = () => sv.pendingLines(S).reduce((n, x) => n + x.pending, 0);
+const submittedGrns = () => S.grns.filter(g => g.status === 'Submitted');
+
+function exceptions() {
+  const res = [];
+  for (const a of S.assets) {
+    const x = sv.openAssignment(S, a.id), e = x && S.employees.find(y => y.id === x.employeeId), n = daysBetween(a.statusSince, today());
+    if (e && !e.active) res.push({ asset: a, type: 'Held by an inactive employee', detail: `${e.name} (${e.code})` });
+    if (a.status === 'Pending Verification' && n > 7) res.push({ asset: a, type: 'Verification overdue', detail: `Waiting ${n} days` });
+  }
+  return res;
+}
+function filterAssets(f) {
+  const q = f.q.trim().toLowerCase(), t = today(), d = new Date(), soon = sv.isoDate(new Date(d.getFullYear(), d.getMonth(), d.getDate() + 90));
+  return S.assets.filter(a => {
+    const x = sv.openAssignment(S, a.id), e = x && S.employees.find(y => y.id === x.employeeId), p = poOf(a);
+    return (!f.status || a.status === f.status) && (!f.categoryId || a.categoryId === f.categoryId) && (!f.brand || a.brand === f.brand) && (!f.locationId || a.locationId === f.locationId) && (!f.departmentId || x?.departmentId === f.departmentId) && (!f.vendorId || p?.vendorId === f.vendorId) &&
+      (!f.warranty || (a.warrantyEnd && (f.warranty === 'expired' ? a.warrantyEnd < t : a.warrantyEnd >= t && a.warrantyEnd <= soon))) &&
+      (!q || [a.code, a.serial, `${a.brand} ${a.model}`, e?.name, e?.code, p?.number, a.legacyRef].some(v => v?.toLowerCase().includes(q)));
+  });
+}
+/** Link attributes that open the inventory with a filter */
+const see = f => raw(`href="#assets" data-do="see" data-see="${esc(JSON.stringify(f))}"`);
+const meter = pct => raw(`<div class="meter"><i style="width:${Math.max(0, Math.min(100, pct || 0))}%"></i></div>`);
+
+// ---------- Dashboard ----------
+function dashboard() {
+  const exc = exceptions(), sub = submittedGrns(), pend = pendingUnits(), open = openOrders(), live = S.assets.length - countOf('Retired') - countOf('Lost');
+  const hour = new Date().getHours(), hello = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
+  const stage = (ic, n, label, link) => html`<a class="stage ${n ? '' : 'zero'}" ${link}><i>${icon(ic)}</i><strong>${n}</strong><span>${label}</span>${meter(n / Math.max(1, live) * 100)}</a>`;
+  const kpi = (ic, tn, label, n, note, link) => html`<a class="kpi" ${link}><span>${label}</span><i ${tone(tn)}>${icon(ic)}</i><strong>${n}</strong><small>${note}</small></a>`;
+  const to = h => raw(`href="#${h}"`);
+  const todo = [
+    ...sub.map(g => ['receipt', 'wait', `grn-${g.id}`, `${g.number} is waiting for verification`, S.pos.find(p => p.id === g.poId).number]),
+    ...exc.map(x => [x.type.startsWith('Held') ? 'person' : 'clock', 'bad', `asset-${x.asset.code}`, `${x.asset.code}: ${x.type.toLowerCase()}`, x.detail]),
+    ...sv.pendingLines(S).map(x => ['tag', 'calm', 'onboarding', `${x.pending} ${x.poLine.brand} ${x.poLine.model} to register`, x.grn.number]),
+  ];
+  const recent = [...S.history].sort((a, b) => b.at.localeCompare(a.at)).slice(0, 6).map(h => ({ ...h, asset: S.assets.find(a => a.id === h.assetId) }));
+  return page(
+    head(`${hello}, ${me().name.split(' ')[0]}`, html`IT Department <span class="chip">${fmtDate(today())}</span>`, html`<a class="btn" href="#workflow">Workflow guide</a>${may('po:write') ? html`<a class="btn main" href="#new-po">+ New purchase order</a>` : may('asset:custody') && html`<a class="btn main" ${see({ status: 'Available' })}>Assign an asset</a>`}`),
+    html`<div class="flow"><div class="between"><div><h2>Asset flow</h2><p>${countOf('Assigned')} of ${live} assets on hand are in use</p></div><a ${see({})}>Open inventory →</a></div><div class="stages">
+      <div><span>Arriving</span><div class="pair">${stage('receipt', sub.length, 'Receipts to verify', to('receipts'))}${stage('tag', pend, 'Units to register', to('onboarding'))}</div></div>
+      <div><span>In service</span><div class="pair">${stage('box', countOf('Available'), 'Available', see({ status: 'Available' }))}${stage('person', countOf('Assigned'), 'Assigned', see({ status: 'Assigned' }))}</div></div>
+      <div><span>Coming back</span><div class="pair">${stage('shield', countOf('Pending Verification'), 'To inspect', to('verification'))}${stage('wrench', countOf('Under Repair'), 'Under repair', see({ status: 'Under Repair' }))}</div></div></div></div>
+    <div class="kpis">${kpi('box', 'good', 'All assets', S.assets.length, 'Every status, including retired', see({}))}
+      ${kpi('order', 'calm', 'Open orders', open.length, `${open.flatMap(p => p.lines).reduce((n, l) => n + sv.outstanding(l), 0)} units not yet accepted`, to('purchase-orders'))}
+      ${kpi('clock', 'wait', 'Warranty ending', filterAssets({ ...NO_ASSET_FILTER, warranty: 'soon' }).length, 'In the next 90 days', see({ warranty: 'soon' }))}
+      ${kpi('alert', 'bad', 'Lost', countOf('Lost'), 'Not found or written off yet', see({ status: 'Lost' }))}${kpi('archive', 'off', 'Retired', countOf('Retired'), 'Kept for history', see({ status: 'Retired' }))}</div>
+    <div class="two"><section><div class="between"><h2>Latest movements</h2><a href="#reports-movements">View all movements</a></div>
+      ${table('recent', recent, [{ k: 'a', l: 'Asset', v: h => h.asset.code, show: h => assetLink(h.asset) }, { k: 'm', l: 'Model', v: h => `${h.asset.brand} ${h.asset.model}` }, { k: 'x', l: 'Action', v: h => h.action }, { k: 't', l: 'Date', v: h => h.at, show: h => html`<span>${fmtDate(sv.isoDate(new Date(h.at)))}</span>` }, { k: 's', l: 'Status now', v: h => h.asset.status, show: h => badge(h.asset.status) }])}</section>
+      <section><div class="between"><h2>Needs attention</h2><span class="chip count">${todo.length}</span></div>${todo.length ? html`<ul class="todo">${todo.slice(0, 8).map(([ic, tn, h, text, note]) => html`<li><a href="#${h}"><i ${tone(tn)}>${icon(ic)}</i><span>${text}<small>${note}</small></span></a></li>`)}</ul>` : html`<p class="empty">Nothing needs attention.</p>`}</section></div>
+    <div class="two even"><section><h2>In use by category</h2><div class="loads">${S.categories.filter(c => c.tracking !== 'Untracked').map(c => { const n = countOf('Assigned', c.id), t = S.assets.filter(a => a.categoryId === c.id && !['Retired', 'Lost'].includes(a.status)).length; return html`<div><div class="between"><a ${see({ categoryId: c.id })}>${c.name}</a><span>${n} of ${t} in use</span></div>${meter(n / t * 100)}</div>`; })}</div></section>
+      <section><h2>Orders being received</h2>${open.length ? html`<div class="loads">${open.map(p => html`<div><div class="between"><div><a href="#po-${p.id}">${p.number}</a> <span>${nameOf(S.vendors, p.vendorId)}</span></div><span>${units(p, 'accepted')} of ${units(p, 'ordered')} accepted</span></div>${meter(units(p, 'accepted') / units(p, 'ordered') * 100)}</div>`)}</div>` : html`<p class="empty">No open orders.</p>`}</section></div>`);
+}
+
+// ---------- Workflow guide ----------
+const FLOWS = () => [
+  { title: 'A. Purchase to stock', text: 'A new asset exists only after its delivery has been checked by a second person.', steps: [
+    { t: 'Create the order', d: 'Enter the vendor, items, quantity and cost, or import a file.', p: 'po:write', h: 'new-po', n: openOrders().length, w: 'orders open' },
+    { t: 'Receive the goods', d: 'Record accepted, damaged, rejected and missing units. Part deliveries are fine.', p: 'grn:write', h: 'receipts', n: openOrders().filter(p => p.lines.some(l => sv.outstanding(l) > sv.awaiting(S, l.id))).length, w: 'orders to receive' },
+    { t: 'Verify the receipt', d: 'IT Support counts the units. Nobody can verify their own receipt.', p: 'grn:verify', h: 'receipts', n: submittedGrns().length, w: 'to verify' },
+    { t: 'Register the assets', d: 'Add serial numbers. Each unit gets an Asset ID and becomes Available.', p: 'asset:register', h: 'onboarding', n: pendingUnits(), w: 'units to register' }] },
+  { title: 'B. Assign to an employee', text: 'Only Available assets can be assigned, and only to one custodian at a time.', steps: [
+    { t: 'Select an available asset', d: 'Open one from stock, then choose Assign.', p: 'asset:custody', h: 'assets', see: { status: 'Available' }, n: countOf('Available'), w: 'available' },
+    { t: 'Choose the employee', d: 'Their department and location fill in. Shared assets need one accountable employee.', p: 'asset:custody', h: 'assets', see: { status: 'Available' }, n: S.employees.filter(e => e.active).length, w: 'active employees' },
+    { t: 'Confirm', d: 'The status becomes Assigned and the history is written.', p: 'record:read', h: 'assets', see: { status: 'Assigned' }, n: countOf('Assigned'), w: 'assigned' }] },
+  { title: 'C. Transfer, return and retire', text: 'Every returned, repaired or found asset is inspected before it is used again.', steps: [
+    { t: 'Transfer or return', d: 'Open an assigned asset. A transfer changes the custodian; a return sends it to inspection.', p: 'asset:custody', h: 'assets', see: { status: 'Assigned' }, n: countOf('Assigned'), w: 'with employees' },
+    { t: 'Inspect the condition', d: 'Record it as usable, needing repair or beyond repair.', p: 'asset:condition', h: 'verification', n: countOf('Pending Verification'), w: 'to inspect' },
+    { t: 'Repair', d: 'When a repair ends, the asset is inspected again.', p: 'asset:condition', h: 'assets', see: { status: 'Under Repair' }, n: countOf('Under Repair'), w: 'under repair' },
+    { t: 'Retire', d: 'Record the date and reason. Retired assets stay in the history and cannot be assigned.', p: 'asset:retire', h: 'assets', see: { status: 'Retired' }, n: countOf('Retired'), w: 'retired' }] },
+];
+// An administrator is switched too, because nobody may verify a receipt they recorded themselves
+const actorFor = p => p === 'record:read' || (may(p) && !me().roles.includes('ADMIN')) ? me() : S.users.find(u => u.active && !u.roles.includes('ADMIN') && can(u, p)) ?? S.users.find(u => can(u, p));
+const roleFor = p => p === 'record:read' ? 'Everyone' : Object.keys(ROLE_PERMISSIONS).filter(r => r !== 'ADMIN' && ROLE_PERMISSIONS[r].includes(p)).map(r => ROLE_NAMES[r]).join(', ') || 'Administrator';
+const workflow = () => page(head('Workflow guide', 'Follow each workflow in order. The buttons switch to a sample user who can do that step.'),
+  FLOWS().map(f => html`<section><div><h2>${f.title}</h2><p class="soft">${f.text}</p></div><ol class="steps">${f.steps.map((s, i) => { const u = actorFor(s.p), self = u.id === userId; return html`<li><div class="stepno">${i + 1}</div><h3>${s.t}</h3><p>${s.d}</p><p class="soft">${roleFor(s.p)} · <strong>${s.n}</strong> ${s.w}</p>
+    <button class="btn small" data-do="step" data-u="${u.id}" data-h="${s.h}" data-see="${s.see ? JSON.stringify(s.see) : ''}">${self ? 'Open' : `Open as ${u.name.split(' ')[0]}`}</button></li>`; })}</ol></section>`));
+
+// ---------- Purchase orders ----------
+const PO_STATUS = ['Open', 'Partially Received', 'Completed', 'Cancelled'];
+function purchaseOrders() {
+  const f = F.po, base = S.pos.filter(p => (!f.vendor || p.vendorId === f.vendor) && `${p.number} ${nameOf(S.vendors, p.vendorId)} ${p.lines.map(l => `${l.brand} ${l.model}`).join(' ')}`.toLowerCase().includes(f.q.toLowerCase()));
+  return page(head('Purchase orders', 'Every purchased asset traces back to one of these orders.', may('po:write') && html`<a class="btn" href="#import-pos">Import POs</a><a class="btn main" href="#new-po">New purchase order</a>`), statusPills('po.status', base, PO_STATUS),
+    html`<div class="filters">${fSearch('po.q', 'Search', 'PO number, vendor or model')}${fSelect('po.vendor', 'Vendor', pairs(S.vendors))}</div>`,
+    table('pos', base.filter(p => !f.status || p.status === f.status), [
+      { k: 'number', l: 'PO number', v: p => p.number, show: p => html`<a href="#po-${p.id}">${p.number}</a>` }, { k: 'vendor', l: 'Vendor', v: p => nameOf(S.vendors, p.vendorId) }, { k: 'date', l: 'Date', v: p => p.date, show: p => html`<span>${fmtDate(p.date)}</span>` }, { k: 'status', l: 'Status', v: p => p.status, show: p => badge(p.status) },
+      { k: 'ord', l: 'Ordered', v: p => units(p, 'ordered'), num: true }, { k: 'acc', l: 'Accepted', v: p => units(p, 'accepted'), num: true }, { k: 'total', l: 'Total', v: p => sv.poTotal(p), show: p => html`<span>${money(sv.poTotal(p), p.currency)}</span>`, num: true }],
+      { empty: 'No purchase orders match.', file: 'purchase-orders', sort: ['date', -1] }));
+}
+const newLine = () => ({ categoryId: '', brand: '', model: '', ordered: '1', unitCost: '' });
+function poForm(id) {
+  const po = S.pos.find(p => p.id === id);
+  if (id && !(po && sv.poEditable(S, po))) return page(head('This order cannot be edited', 'Receiving has started, or the order is closed.'), html`<p><a href="#purchase-orders">All purchase orders</a></p>`);
+  PO ??= { id, error: '', v: po ? { number: po.number, vendorId: po.vendorId, date: po.date, currency: po.currency } : { number: '', vendorId: '', date: today(), currency: 'INR' }, lines: po ? po.lines.map(l => ({ categoryId: l.categoryId, brand: l.brand, model: l.model, ordered: String(l.ordered), unitCost: String(l.unitCost) })) : [newLine()] };
+  const { v, lines } = PO, cur = v.currency || 'INR', sum = l => toNum(l.ordered) * Number(l.unitCost) || 0;
+  const cell = (l, i, k, label, type) => html`<td data-l="${label}"><input id="l-${i}-${k}" data-line="${i}.${k}" aria-label="Line ${i + 1} ${label.toLowerCase()}" value="${l[k]}" ${type && raw('type="number" min="0" step="any" class="short"')}></td>`;
+  return page(html`<p class="crumb"><a href="#purchase-orders">Purchase orders</a> › ${po ? po.number : 'New'}</p>`, head(po ? `Edit ${po.number}` : 'New purchase order', 'Order details → items → create. Goods are received against the order afterwards.'),
+    html`<form class="compose" id="po-form" novalidate><div class="stackv"><section id="po-head"><h2>Order details</h2>${inputs([{ k: 'number', l: 'PO number' }, { k: 'vendorId', l: 'Vendor', t: 'select', o: active(S.vendors) }, { k: 'date', l: 'PO date', t: 'date' }, { k: 'currency', l: 'Currency', t: 'select', o: ['INR', 'USD', 'AED', 'SAR'].map(x => [x, x]) }], v)}</section>
+      <section><div class="between"><h2>Items</h2><div class="row"><button type="button" class="btn small" data-do="master" data-k="brands">Add brand</button><button type="button" class="btn small main" data-do="line-add">+ Add line</button></div></div><div class="tbl"><table class="stack"><thead><tr><th>Category</th><th>Brand</th><th>Model</th><th>Quantity</th><th>Unit cost</th><th class="num">Total</th><th></th></tr></thead><tbody>
+        ${lines.map((l, i) => html`<tr><td data-l="Category"><select id="l-${i}-categoryId" data-line="${i}.categoryId" aria-label="Line ${i + 1} category"><option value="">Choose</option>${options(active(S.categories), l.categoryId)}</select></td><td data-l="Brand"><select id="l-${i}-brand" data-line="${i}.brand" aria-label="Line ${i + 1} brand"><option value="">Choose</option>${options(brandList(l.brand), l.brand)}</select></td>${cell(l, i, 'model', 'Model')}${cell(l, i, 'ordered', 'Quantity', 1)}${cell(l, i, 'unitCost', 'Unit cost', 1)}
+          <td data-l="Total" class="num"><span id="lt-${i}" data-live>${money(sum(l), cur)}</span></td><td data-l="">${lines.length > 1 && html`<button type="button" class="link risk" data-do="line-del" data-i="${i}" aria-label="Remove line ${i + 1}">✕</button>`}</td></tr>`)}</tbody></table></div></section></div>
+      <section class="summary"><h2>Summary</h2><dl id="po-sum" data-live><div><dt>Vendor</dt><dd>${nameOf(S.vendors, v.vendorId) || 'Not chosen'}</dd></div><div><dt>Lines</dt><dd>${lines.length}</dd></div><div><dt>Units</dt><dd>${lines.reduce((n, l) => n + (toNum(l.ordered) || 0), 0)}</dd></div><div class="total"><dt>Total</dt><dd>${money(lines.reduce((n, l) => n + sum(l), 0), cur)}</dd></div></dl>
+        <div id="po-err" data-live>${PO.error && html`<p class="err" role="alert">${PO.error}</p>`}</div><button class="btn main">${po ? 'Save changes' : 'Create purchase order'}</button><a class="btn" href="#${po ? `po-${po.id}` : 'purchase-orders'}">Cancel</a><p class="note">Vendor, items and cost can be edited until the first receipt is recorded.</p></section></form>`);
+}
+function savePo() {
+  const { id, v, lines } = PO; let made = id;
+  const input = { ...v, lines: lines.map(l => ({ ...l, ordered: toNum(l.ordered), unitCost: l.unitCost.trim() === '' ? NaN : Number(l.unitCost) })) };
+  const e = act((d, c) => { if (id) sv.updatePo(d, c, id, input); else made = sv.createPo(d, c, input).id; }, id ? 'Purchase order updated' : 'Purchase order created');
+  if (e) { PO.error = e; refresh(); } else go(`po-${made}`);
+}
+function poDetail(id) {
+  const p = S.pos.find(x => x.id === id);
+  if (!p) return page(head('Purchase order not found'), html`<p><a href="#purchase-orders">All purchase orders</a></p>`);
+  const grns = S.grns.filter(g => g.poId === p.id), open = openOrders().includes(p);
+  const registered = l => grns.filter(g => g.status === 'Verified').flatMap(g => g.lines).filter(x => x.poLineId === l.id).reduce((n, x) => n + x.registered, 0);
+  return page(html`<p class="crumb"><a href="#purchase-orders">Purchase orders</a> › ${p.number}</p>`, head(p.number, nameOf(S.vendors, p.vendorId), html`${may('po:write') && sv.poEditable(S, p) && html`<a class="btn" href="#edit-${p.id}">Edit</a>`}${may('po:write') && p.status === 'Open' && html`<button class="btn risk" data-do="po-cancel" data-id="${p.id}">Cancel PO</button>`}${may('po:write') && p.status === 'Partially Received' && html`<button class="btn" data-do="po-close" data-id="${p.id}">Short-close</button>`}${may('grn:write') && open && html`<button class="btn main" data-do="grn-new" data-id="${p.id}">Receive goods</button>`}`),
+    facts([['Status', badge(p.status)], ['PO date', fmtDate(p.date)], ['Total', money(sv.poTotal(p), p.currency)], ['Created by', nameOf(S.users, p.createdBy)], ...(p.reason ? [['Reason', p.reason]] : [])]),
+    html`<section><h2>Lines and balance</h2>${table(`pl-${id}`, p.lines, [{ k: 'i', l: 'Item', v: l => `${l.brand} ${l.model}` }, { k: 'c', l: 'Category', v: l => nameOf(S.categories, l.categoryId) }, { k: 'u', l: 'Unit cost', v: l => l.unitCost, show: l => html`<span>${money(l.unitCost, p.currency)}</span>`, num: true }, { k: 'o', l: 'Ordered', v: l => l.ordered, num: true }, { k: 'a', l: 'Accepted', v: l => l.accepted, num: true }, { k: 'w', l: 'Awaiting check', v: l => sv.awaiting(S, l.id), num: true }, { k: 'x', l: 'Cancelled', v: l => l.cancelled, num: true }, { k: 'b', l: 'Outstanding', v: l => p.status === 'Cancelled' ? 0 : sv.outstanding(l), num: true }, { k: 'r', l: 'Registered', v: registered, num: true }])}</section>
+    <section><h2>Receipts</h2>${grnTable(`pg-${id}`, grns)}</section>
+    <section><h2>Assets from this order</h2>${table(`pa-${id}`, S.assets.filter(a => grns.some(g => g.id === a.grnId)), [{ k: 'c', l: 'Asset ID', v: a => a.code, show: assetLink }, { k: 'm', l: 'Model', v: a => `${a.brand} ${a.model}` }, { k: 's', l: 'Serial number', v: a => a.serial || 'None' }, { k: 't', l: 'Status', v: a => a.status, show: a => badge(a.status) }], { size: 10, empty: 'No units are registered yet.' })}</section>`);
+}
+
+// ---------- Goods receipts ----------
+const QTY = ['accepted', 'damaged', 'rejected', 'missing'], cap = s => s[0].toUpperCase() + s.slice(1);
+const grnTable = (id, rows, file = '') => { const sum = (g, k) => g.lines.reduce((n, l) => n + l[k], 0); return table(id, rows, [{ k: 'n', l: 'GRN', v: g => g.number, show: g => html`<a href="#grn-${g.id}">${g.number}</a>` }, { k: 'p', l: 'PO', v: g => S.pos.find(p => p.id === g.poId).number }, { k: 'd', l: 'Received', v: g => g.receivedDate, show: g => html`<span>${fmtDate(g.receivedDate)}</span>` }, { k: 's', l: 'Status', v: g => g.status, show: g => badge(g.status) }, { k: 'a', l: 'Accepted', v: g => sum(g, 'accepted'), num: true }, { k: 'x', l: 'Damaged or rejected', v: g => sum(g, 'damaged') + sum(g, 'rejected'), num: true }, { k: 'm', l: 'Missing', v: g => sum(g, 'missing'), num: true }, { k: 'b', l: 'Received by', v: g => nameOf(S.users, g.receivedBy) }], { file, sort: ['n', -1], empty: 'No receipts to show.' }); };
+const receipts = () => page(head('Goods receipts', 'Procurement records what arrived. A second person verifies it before onboarding.', may('grn:write') && html`<button class="btn main" data-do="grn-pick">Record a receipt</button>`), statusPills('grn.status', S.grns, ['Draft', 'Submitted', 'Verified', 'Cancelled', 'Reversed']), grnTable('grns', S.grns.filter(g => !F.grn.status || g.status === F.grn.status), 'goods-receipts'));
+function grnForm(poId, grnId) {
+  const po = S.pos.find(p => p.id === poId), g = S.grns.find(x => x.id === grnId), v = { date: g?.receivedDate ?? today(), note: g?.deliveryNote ?? '' };
+  for (const l of po.lines) { const x = g?.lines.find(y => y.poLineId === l.id); for (const k of QTY) v[`${k}-${l.id}`] = x?.[k] ? String(x[k]) : ''; v[`reason-${l.id}`] = x?.reason ?? ''; }
+  const save = submit => v => { let id = ''; const e = act((d, c) => { id = sv.saveGrn(d, c, { poId, receivedDate: v.date, deliveryNote: v.note, lines: po.lines.map(l => ({ poLineId: l.id, reason: v[`reason-${l.id}`], ...Object.fromEntries(QTY.map(k => [k, toNum(v[`${k}-${l.id}`])])) })) }, submit, grnId).id; }, submit ? 'Receipt submitted for verification' : 'Draft saved'); if (!e) { closeDialog(); go(`grn-${id}`); } return e; };
+  openDialog({ wide: true, title: `${g ? `Edit ${g.number}` : 'Receive goods'}, ${po.number}`, v, submit: 'Submit for verification', onSubmit: save(true), alt: save(false), extra: html`<button type="button" class="btn" data-do="alt">Save as draft</button>`,
+    body: v => html`${inputs([{ k: 'date', l: 'Received date', t: 'date' }, { k: 'note', l: 'Delivery note number' }], v)}<div class="tbl"><table class="stack"><thead><tr><th>Item</th><th class="num">Still open</th>${QTY.map(k => html`<th>${cap(k)}</th>`)}<th>Reason for exceptions</th></tr></thead><tbody>
+      ${po.lines.map(l => html`<tr><td data-l="Item"><span>${l.brand} ${l.model}</span></td><td data-l="Still open" class="num"><span>${sv.outstanding(l) - sv.awaiting(S, l.id, grnId)}</span></td>${QTY.map(k => html`<td data-l="${cap(k)}"><input class="short" id="q-${k}-${l.id}" type="number" min="0" placeholder="0" name="${k}-${l.id}" aria-label="${l.model} ${k}" value="${v[`${k}-${l.id}`]}"></td>`)}<td data-l="Reason"><input id="q-reason-${l.id}" name="reason-${l.id}" aria-label="${l.model} reason" value="${v[`reason-${l.id}`]}"></td></tr>`)}</tbody></table></div>` });
+}
+function grnDetail(id) {
+  const g = S.grns.find(x => x.id === id);
+  if (!g) return page(head('Receipt not found'), html`<p><a href="#receipts">All receipts</a></p>`);
+  const po = S.pos.find(p => p.id === g.poId), own = g.receivedBy === userId, item = l => { const x = po.lines.find(y => y.id === l.poLineId); return `${x.brand} ${x.model}`; }, b = (d, l, c = '') => html`<button class="btn ${c}" data-do="${d}" data-id="${g.id}">${l}</button>`;
+  return page(html`<p class="crumb"><a href="#receipts">Goods receipts</a> › ${g.number}</p>`, head(g.number, nameOf(S.vendors, po.vendorId), html`${g.status === 'Draft' && may('grn:write') && html`${b('grn-cancel', 'Cancel receipt', 'risk')}${b('grn-edit', 'Edit and submit', 'main')}`}${g.status === 'Submitted' && may('grn:verify') && !own && html`${b('grn-back', 'Send back')}${b('grn-verify', 'Verify quantities', 'main')}`}${g.status === 'Verified' && may('grn:reverse') && b('grn-reverse', 'Reverse', 'risk')}${g.status === 'Verified' && may('asset:register') && sv.pendingLines(S).some(x => x.grn.id === g.id) && html`<a class="btn main" href="#onboarding">Register units</a>`}`),
+    pageError && html`<p class="err" role="alert">${pageError}</p>`, g.status === 'Submitted' && (own || !may('grn:verify')) && html`<p class="note">Waiting for a second person with verification rights, such as IT Support.${own ? ' You recorded this receipt, so you cannot verify it.' : ''}</p>`, g.comment && html`<p class="warn">${g.status === 'Reversed' ? 'Reversed' : 'Sent back'}: ${g.comment}</p>`,
+    facts([['Status', badge(g.status)], ['Purchase order', html`<a href="#po-${po.id}">${po.number}</a>`], ['Received', fmtDate(g.receivedDate)], ['Delivery note', g.deliveryNote], ['Received by', nameOf(S.users, g.receivedBy)], ['Verified by', g.verifiedBy ? nameOf(S.users, g.verifiedBy) : 'Not yet']]),
+    table(`gl-${id}`, g.lines, [{ k: 'i', l: 'Item', v: item }, ...QTY.map(k => ({ k, l: cap(k), v: l => l[k], num: true })), { k: 'reg', l: 'Registered', v: l => l.registered, num: true }, { k: 'why', l: 'Reason', v: l => l.reason || 'None' }]));
+}
+
+// ---------- Onboarding and verification ----------
+const onboarding = () => page(head('Onboarding queue', 'Accepted units waiting for an Asset ID. Registering them makes them Available.', may('asset:import_legacy') && html`<a class="btn" href="#import-legacy">Import legacy assets</a>`),
+  table('onb', sv.pendingLines(S), [{ k: 'i', l: 'Item', v: x => `${x.poLine.brand} ${x.poLine.model}` }, { k: 'c', l: 'Category', v: x => x.category.name }, { k: 'g', l: 'GRN', v: x => x.grn.number, show: x => html`<a href="#grn-${x.grn.id}">${x.grn.number}</a>` }, { k: 'p', l: 'PO', v: x => x.po.number, show: x => html`<a href="#po-${x.po.id}">${x.po.number}</a>` }, { k: 'a', l: 'Accepted', v: x => x.line.accepted, num: true }, { k: 'n', l: 'Waiting', v: x => x.pending, num: true },
+    ...(may('asset:register') ? [{ k: 'z', l: 'Action', v: () => '', show: x => html`<button class="btn small main" data-do="register" data-id="${x.line.id}">Register</button>` }] : [])], { empty: 'Every accepted unit is registered.' }));
+function registerForm(lineId) {
+  const p = sv.pendingLines(S).find(x => x.line.id === lineId), tagged = p.category.tracking === 'Tagged', idx = [...Array(p.pending).keys()];
+  const store = S.locations.find(l => l.code === 'STR' && l.active)?.id ?? '', picked = v => tagged ? idx.map(i => v[`s${i}`] ?? '') : idx.map(i => v[`s${i}`] ?? '').filter(x => x.trim());
+  openDialog({ wide: true, title: `Register ${p.poLine.brand} ${p.poLine.model}`, v: { start: p.grn.receivedDate, end: '', loc: store, paste: '' }, submit: v => { const n = picked(v).length; return `Register ${n || ''} ${n === 1 ? 'asset' : 'assets'}`; }, redraw: k => k === 'paste' || /^s\d+$/.test(k),
+    derive: (v, k) => { if (k !== 'paste') return; const l = v.paste.split(/[\n,;\t]+/).map(x => x.trim()).filter(Boolean); idx.forEach(i => { v[`s${i}`] = l[i] ?? ''; }); if (l.length > p.pending) D.error = `You pasted ${l.length} serials, but only ${p.pending} units are waiting.`; },
+    body: v => html`<p>${p.pending} units from ${p.grn.number}, ${p.po.number}. ${tagged ? 'Serial numbers are optional for this category.' : 'You can register some now and the rest later.'}</p>${inputs([{ k: 'start', l: 'Warranty start', t: 'date' }, { k: 'end', l: 'Warranty end', t: 'date' }, { k: 'loc', l: 'Location', t: 'select', o: active(S.locations) }, { k: 'paste', l: 'Paste serial numbers', t: 'area', hint: 'One per line. They fill the boxes below.' }], v)}<div class="form">${idx.map(i => html`<label>Unit ${i + 1}<input id="serial-${i}" name="s${i}" value="${v[`s${i}`] ?? ''}" placeholder="Serial number"></label>`)}</div>`,
+    onSubmit: v => { const list = picked(v); return act((d, c) => sv.registerAssets(d, c, lineId, list.map(serial => ({ serial, warrantyStart: v.start, warrantyEnd: v.end, locationId: v.loc }))), `${list.length} assets registered`); } });
+}
+const verification = () => page(head('Verification queue', 'Returned, repaired and found assets stay here until IT Support inspects them.'), table('ver', S.assets.filter(a => a.status === 'Pending Verification'), [{ k: 'code', l: 'Asset ID', v: a => a.code, show: assetLink }, { k: 'm', l: 'Model', v: a => `${a.brand} ${a.model}` }, { k: 'why', l: 'Arrived because', v: a => { const h = S.history.filter(x => x.assetId === a.id).at(-1); return `${h.action}. ${h.reason}`; } }, { k: 'c', l: 'Reported condition', v: a => a.condition }, { k: 'since', l: 'Since', v: a => a.statusSince, show: a => html`<span>${fmtDate(a.statusSince)}</span>` },
+  ...(may('asset:condition') ? [{ k: 'z', l: 'Action', v: () => '', show: a => html`<button class="btn small main" data-do="asset" data-a="verify" data-id="${a.id}">Inspect</button>` }] : [])], { empty: 'Nothing is waiting for inspection.', sort: ['since', 1] }));
+
+// ---------- Inventory and asset detail ----------
+function inventory() {
+  const f = F.asset, base = filterAssets({ ...f, status: '' });
+  return page(head('Asset inventory', 'Search by Asset ID, serial number, model, PO or employee.', html`<span id="asset-clear" data-live>${Object.values(f).some(Boolean) && html`<button class="btn" data-do="clear">Clear filters</button>`}</span>`), statusPills('asset.status', base, STATUSES),
+    html`<div class="filters">${fSearch('asset.q', 'Search', 'Asset ID, serial, name')}${fSelect('asset.categoryId', 'Category', pairs(S.categories.filter(c => c.tracking !== 'Untracked')))}${fSelect('asset.brand', 'Brand', S.brands.map(b => [b.name, b.name]).sort())}${fSelect('asset.departmentId', 'Department', pairs(S.departments))}${fSelect('asset.locationId', 'Location', pairs(S.locations))}${fSelect('asset.vendorId', 'Vendor', pairs(S.vendors))}${fSelect('asset.warranty', 'Warranty', [['soon', 'Ends in 90 days'], ['expired', 'Ended']])}</div>`,
+    table('assets', base.filter(a => !f.status || a.status === f.status), [{ k: 'code', l: 'Asset ID', v: a => a.code, show: assetLink }, { k: 'm', l: 'Model', v: a => `${a.brand} ${a.model}` }, { k: 'cat', l: 'Category', v: a => nameOf(S.categories, a.categoryId) }, { k: 'ser', l: 'Serial number', v: a => a.serial || 'None' }, { k: 'st', l: 'Status', v: a => a.status, show: a => badge(a.status) }, { k: 'who', l: 'Custodian', v: a => custodianOf(a) || 'None' }, { k: 'loc', l: 'Location', v: a => nameOf(S.locations, a.locationId) }, { k: 'war', l: 'Warranty end', v: a => a.warrantyEnd, show: a => html`<span>${fmtDate(a.warrantyEnd)}</span>` }], { empty: 'No assets match these filters.', file: 'inventory', sort: ['code', 1] }));
+}
+const CONDITIONS = ['Good', 'Fair', 'Poor'].map(x => [x, x]);
+/** The form behind each asset action: starting values, fields, and the rule to run. */
+function actionForm(a, k) {
+  const cur = sv.openAssignment(S, a.id), store = S.locations.find(l => l.code === 'STR' && l.active)?.id ?? a.locationId;
+  const emp = l => ({ k: 'employeeId', l, t: 'select', o: S.employees.filter(e => e.active).map(e => [e.id, `${e.name} (${e.code})`]) }), dep = { k: 'departmentId', l: 'Department', t: 'select', o: active(S.departments) }, loc = l => ({ k: 'locationId', l, t: 'select', o: active(S.locations) });
+  const when = l => ({ k: 'date', l, t: 'date' }), cond = l => ({ k: 'condition', l, t: 'select', o: CONDITIONS }), area = (k, l) => ({ k, l, t: 'area' }), type = { k: 'type', l: 'Assign as', t: 'select', o: [['Individual', 'One employee'], ['Shared', 'Shared by a department']] };
+  const as = v => ({ ...v, type: v.type === 'Shared' ? 'Shared' : 'Individual' }), waiting = `${a.code} is waiting for verification`;
+  return {
+    assign: () => ({ v: { type: 'Individual', date: today(), condition: a.condition }, fields: v => [type, emp(v.type === 'Shared' ? 'Accountable employee' : 'Employee'), dep, loc('Location'), when('Assigned date'), cond('Condition')], run: (d, c, v) => sv.assignAsset(d, c, a.id, as(v)), done: `${a.code} assigned` }),
+    transfer: () => ({ intro: `Now with ${custodianOf(a)}.`, v: { type: cur.type, date: today(), employeeId: cur.employeeId, departmentId: cur.departmentId, locationId: cur.locationId, reason: '' }, fields: v => [type, emp(v.type === 'Shared' ? 'Accountable employee' : 'New employee'), dep, loc('Location'), when('Transfer date'), { k: 'reason', l: 'Reason', full: true }], run: (d, c, v) => sv.transferAsset(d, c, a.id, as(v)), done: `${a.code} transferred` }),
+    relocate: () => ({ v: { locationId: a.locationId }, fields: () => [{ ...loc('Location'), full: true }], run: (d, c, v) => sv.relocateAsset(d, c, a.id, v.locationId), done: `${a.code} moved` }),
+    return: () => ({ intro: `Returned by ${custodianOf(a)}. The asset waits for inspection before it can be assigned again.`, v: { date: today(), condition: '', notes: '' }, fields: () => [when('Return date'), cond('Reported condition'), area('notes', 'Accessories and notes')], run: (d, c, v) => sv.returnAsset(d, c, a.id, v), done: waiting }),
+    verify: () => ({ v: { result: 'usable', date: today(), condition: a.condition, locationId: store, note: '' }, fields: v => [{ k: 'result', l: 'Inspection result', t: 'select', full: true, o: [['usable', 'Usable, return to stock'], ['repair', 'Needs repair'], ['beyond', 'Beyond repair, retire']] }, when('Inspection date'), ...(v.result === 'usable' ? [cond('Condition'), loc('Storage location')] : []), area('note', v.result === 'repair' ? 'Fault description' : v.result === 'beyond' ? 'Retirement reason' : 'Note')], run: (d, c, v) => { if (!v.result) throw new sv.DomainError('VALIDATION_ERROR', 'Choose an inspection result.'); sv.verifyAsset(d, c, a.id, v); }, done: `${a.code} inspected` }),
+    repairStart: () => ({ v: { date: today(), fault: '', vendor: '' }, fields: () => [when('Start date'), { k: 'vendor', l: 'Repair vendor', hint: 'Optional' }, area('fault', 'Fault description')], run: (d, c, v) => sv.startRepair(d, c, a.id, v), done: `${a.code} sent to repair` }),
+    repairEnd: () => ({ intro: 'The asset goes to verification next.', v: { date: today(), outcome: '' }, fields: () => [when('End date'), area('outcome', 'Outcome')], run: (d, c, v) => sv.endRepair(d, c, a.id, v), done: waiting }),
+    lost: () => ({ intro: cur && 'The current assignment will close. The last custodian stays in the history.', v: { date: today(), lastLocation: nameOf(S.locations, a.locationId), explanation: '' }, fields: () => [when('Date lost'), { k: 'lastLocation', l: 'Last known location' }, area('explanation', 'Explanation')], run: (d, c, v) => sv.reportLost(d, c, a.id, v), done: `${a.code} reported lost` }),
+    found: () => ({ v: { date: today(), where: '' }, fields: () => [when('Date found'), { k: 'where', l: 'Where was it found?' }], run: (d, c, v) => sv.markFound(d, c, a.id, v), done: waiting }),
+    retire: () => ({ intro: 'A retired asset can no longer be assigned.', v: { date: today(), reason: a.status === 'Lost' ? 'Lost and written off' : '', note: '' }, fields: () => [when('Retirement date'), { k: 'reason', l: 'Reason', t: 'select', o: sv.RETIRE_REASONS.map(x => [x, x]) }, area('note', 'Note')], run: (d, c, v) => sv.retireAsset(d, c, a.id, v), done: `${a.code} retired` }),
+    reinstate: () => ({ intro: 'Use this only for an asset retired by mistake. It goes to verification next.', v: { reason: '' }, fields: () => [area('reason', 'Reason')], run: (d, c, v) => sv.reinstateAsset(d, c, a.id, v.reason), done: `${a.code} reinstated` }),
+    update: () => ({ v: { warrantyStart: a.warrantyStart, warrantyEnd: a.warrantyEnd, notes: a.notes }, fields: () => [{ k: 'warrantyStart', l: 'Warranty start', t: 'date' }, { k: 'warrantyEnd', l: 'Warranty end', t: 'date' }, area('notes', 'Notes')], run: (d, c, v) => sv.updateAsset(d, c, a.id, v), done: `${a.code} updated` }),
+    correct: () => ({ v: { serial: a.serial, brand: a.brand, model: a.model, reason: '' }, fields: () => [{ k: 'serial', l: 'Serial number' }, { k: 'brand', l: 'Brand', t: 'select', o: brandList(a.brand) }, { k: 'model', l: 'Model' }, area('reason', 'Reason')], run: (d, c, v) => sv.correctAsset(d, c, a.id, v), done: `${a.code} corrected` }),
+  }[k]();
+}
+const risky = k => k === 'lost' || k === 'retire';
+function openAction(id, k) {
+  const a = S.assets.find(x => x.id === id), f = actionForm(a, k), label = sv.ACTIONS[k].label;
+  openDialog({ title: `${label}: ${a.code}`, intro: f.intro, submit: label, risk: risky(k), v: f.v, fields: f.fields, onSubmit: v => act((d, c) => f.run(d, c, { ...v }), f.done),
+    derive: (v, key) => { const e = key === 'employeeId' && S.employees.find(x => x.id === v.employeeId); if (e) { v.departmentId = e.departmentId; v.locationId = e.locationId; } } });
+}
+function assetDetail(code) {
+  const a = S.assets.find(x => x.code === code);
+  if (!a) return page(head('Asset not found', `No asset has the ID ${code}.`), html`<p><a href="#assets">Asset inventory</a></p>`);
+  const cur = sv.openAssignment(S, a.id), po = poOf(a), grn = S.grns.find(g => g.id === a.grnId), acts = sv.allowedActions(S, userId, a);
+  return page(html`<p class="crumb"><a href="#assets">Inventory</a> › ${a.code}</p>`, head(`${a.brand} ${a.model}`, a.code),
+    acts.length > 0 && html`<div class="row">${acts.map((x, i) => html`<button class="btn ${i === 0 && !['update', 'correct', 'reinstate'].includes(x) ? 'main' : ''} ${risky(x) ? 'risk' : ''}" data-do="asset" data-a="${x}" data-id="${a.id}">${sv.ACTIONS[x].label}</button>`)}</div>`,
+    facts([['Status', badge(a.status)], ['Custodian', custodianOf(a) || 'None'], ['Department', cur ? nameOf(S.departments, cur.departmentId) : 'None'], ['Location', nameOf(S.locations, a.locationId)], ['Condition', a.condition], ['Serial number', a.serial || 'None'], ['Category', nameOf(S.categories, a.categoryId)], ['Warranty', a.warrantyEnd && `Until ${fmtDate(a.warrantyEnd)}`], ['Unit cost', a.source === 'Legacy' && !a.unitCost ? '' : money(a.unitCost, po?.currency)], ['Purchase order', po ? html`<a href="#po-${po.id}">${po.number}</a>` : `Legacy, ${a.legacyRef}`], ['Goods receipt', grn ? html`<a href="#grn-${grn.id}">${grn.number}</a>` : 'None, legacy asset'], ['Vendor', po && nameOf(S.vendors, po.vendorId)], ...(a.retiredReason ? [['Retired', `${fmtDate(a.retiredDate)}. ${a.retiredReason}`]] : []), ...(a.notes ? [['Notes', a.notes]] : [])]),
+    html`<div class="two even"><section><h2>Asset history</h2><ul class="log">${S.history.filter(h => h.assetId === a.id).reverse().map(h => html`<li><div><strong>${h.action}</strong>${h.to && ` ${h.from ? `${h.from} → ` : ''}${h.to}`}${h.reason && html`<p>${h.reason}</p>`}<p>${nameOf(S.users, h.userId)}, ${fmtTime(h.at)}</p></div></li>`)}</ul></section>
+      <section><h2>Assignments</h2>${table(`as-${code}`, S.assignments.filter(x => x.assetId === a.id).reverse(), [{ k: 'e', l: 'Employee', v: x => nameOf(S.employees, x.employeeId) + (x.type === 'Shared' ? ' (shared)' : '') }, { k: 'd', l: 'Department', v: x => nameOf(S.departments, x.departmentId) }, { k: 'f', l: 'From', v: x => x.assignedDate, show: x => html`<span>${fmtDate(x.assignedDate)}</span>` }, { k: 't', l: 'To', v: x => x.endedDate ?? '', show: x => html`<span>${x.endedDate ? `${fmtDate(x.endedDate)}, ${x.endReason.toLowerCase()}` : 'Current'}</span>` }], { empty: 'This asset has never been assigned.' })}</section></div>`);
+}
+
+// ---------- Reports ----------
+const REPORTS = [['employees', 'By employee'], ['departments', 'By department'], ['orders', 'PO receiving'], ['movements', 'Movements'], ['retired', 'Retired'], ['exceptions', 'Exceptions']];
+function reports(tab) {
+  const cur = REPORTS.some(r => r[0] === tab) ? tab : 'employees', v = F.rep, hit = (...x) => x.join(' ').toLowerCase().includes(v.q.toLowerCase()), inDates = d => (!v.from || d >= v.from) && (!v.to || d <= v.to), asset = id => S.assets.find(a => a.id === id);
+  const open = S.assignments.filter(x => !x.endedDate && (!v.dep || x.departmentId === v.dep)), col = get => ({ k: 'code', l: 'Asset ID', v: r => get(r).code, show: r => assetLink(get(r)) });
+  const view = {
+    employees: () => table('r-emp', open.filter(x => hit(nameOf(S.employees, x.employeeId), asset(x.assetId).code, asset(x.assetId).model)), [{ k: 'n', l: 'Employee', v: x => nameOf(S.employees, x.employeeId) }, { k: 'i', l: 'Employee ID', v: x => S.employees.find(e => e.id === x.employeeId).code }, { k: 'd', l: 'Department', v: x => nameOf(S.departments, x.departmentId) }, col(x => asset(x.assetId)), { k: 'm', l: 'Model', v: x => `${asset(x.assetId).brand} ${asset(x.assetId).model}` }, { k: 't', l: 'Type', v: x => x.type }, { k: 'a', l: 'Assigned', v: x => x.assignedDate, show: x => html`<span>${fmtDate(x.assignedDate)}</span>` }], { file: 'assets-by-employee', sort: ['n', 1], empty: 'No assigned assets match.' }),
+    departments: () => table('r-dep', S.departments.flatMap(d => S.categories.map(c => { const l = open.filter(x => x.departmentId === d.id && asset(x.assetId).categoryId === c.id); return { d: d.name, c: c.name, n: l.length, sh: l.filter(x => x.type === 'Shared').length }; })).filter(r => r.n && hit(r.d, r.c)), [{ k: 'd', l: 'Department', v: r => r.d }, { k: 'c', l: 'Category', v: r => r.c }, { k: 'n', l: 'Assets held', v: r => r.n, num: true }, { k: 's', l: 'Of these, shared', v: r => r.sh, num: true }], { file: 'assets-by-department', size: 30, empty: 'No assigned assets match.' }),
+    orders: () => table('r-ord', S.pos.filter(p => inDates(p.date)).flatMap(p => p.lines.map(l => { const g = S.grns.filter(x => x.status === 'Verified').flatMap(x => x.lines).filter(x => x.poLineId === l.id), sum = k => g.reduce((n, x) => n + x[k], 0), un = S.categories.find(c => c.id === l.categoryId).tracking === 'Untracked'; return { p, l, dmg: sum('damaged'), rej: sum('rejected'), mis: sum('missing'), reg: sum('registered'), pend: un ? 0 : l.accepted - sum('registered') }; })).filter(r => hit(r.p.number, nameOf(S.vendors, r.p.vendorId), r.l.brand, r.l.model)), [{ k: 'p', l: 'PO', v: r => r.p.number, show: r => html`<a href="#po-${r.p.id}">${r.p.number}</a>` }, { k: 'v', l: 'Vendor', v: r => nameOf(S.vendors, r.p.vendorId) }, { k: 'i', l: 'Item', v: r => `${r.l.brand} ${r.l.model}` }, { k: 'o', l: 'Ordered', v: r => r.l.ordered, num: true }, { k: 'a', l: 'Accepted', v: r => r.l.accepted, num: true }, { k: 'd', l: 'Damaged', v: r => r.dmg, num: true }, { k: 'r', l: 'Rejected', v: r => r.rej, num: true }, { k: 'm', l: 'Missing', v: r => r.mis, num: true }, { k: 'u', l: 'Outstanding', v: r => r.p.status === 'Cancelled' ? 0 : sv.outstanding(r.l), num: true }, { k: 'g', l: 'Registered', v: r => r.reg, num: true }, { k: 'w', l: 'To register', v: r => r.pend, num: true }], { file: 'po-receiving-and-onboarding', sort: ['p', -1], empty: 'No order lines match.' }),
+    movements: () => table('r-mov', S.history.filter(h => inDates(sv.isoDate(new Date(h.at))) && hit(asset(h.assetId).code, h.action, h.from, h.to, h.reason)), [col(h => asset(h.assetId)), { k: 'a', l: 'Action', v: h => h.action }, { k: 'f', l: 'From', v: h => h.from }, { k: 'o', l: 'To', v: h => h.to }, { k: 'r', l: 'Reason', v: h => h.reason }, { k: 'u', l: 'User', v: h => nameOf(S.users, h.userId) }, { k: 't', l: 'Time', v: h => h.at, show: h => html`<span>${fmtTime(h.at)}</span>` }], { file: 'asset-movements', sort: ['t', -1], empty: 'No movements match.' }),
+    retired: () => table('r-ret', S.assets.filter(a => a.status === 'Retired' && inDates(a.retiredDate) && hit(a.code, a.brand, a.model, a.retiredReason)), [col(a => a), { k: 'm', l: 'Model', v: a => `${a.brand} ${a.model}` }, { k: 'd', l: 'Retired', v: a => a.retiredDate, show: a => html`<span>${fmtDate(a.retiredDate)}</span>` }, { k: 'r', l: 'Reason', v: a => a.retiredReason }], { file: 'retired-assets', empty: 'No retired assets match.' }),
+    exceptions: () => table('r-exc', exceptions().filter(x => hit(x.asset.code, x.type, x.detail)), [col(x => x.asset), { k: 't', l: 'Issue', v: x => x.type }, { k: 'd', l: 'Detail', v: x => x.detail }, { k: 'w', l: 'Custodian', v: x => custodianOf(x.asset) || 'None' }], { file: 'exceptions', empty: 'Nothing needs attention.' }),
+  }[cur];
+  return page(head('Reports', 'Export any report to CSV. Exports follow the filters and sorting on screen.'), tabs('reports', cur, REPORTS), html`<div class="filters">${fSearch('rep.q', 'Search')}${['employees', 'departments'].includes(cur) && fSelect('rep.dep', 'Department', pairs(S.departments))}${['orders', 'movements', 'retired'].includes(cur) && html`${fDate('rep.from', 'From')}${fDate('rep.to', 'To')}`}</div>`, view());
+}
+
+// ---------- Imports ----------
+const IMPORT_TABS = () => [['pos', 'Purchase orders', 'po:write'], ['employees', 'Employees', 'master:write'], ['legacy', 'Legacy assets', 'asset:import_legacy']].filter(x => may(x[2]));
+const importKind = arg => { const l = IMPORT_TABS(); return (l.find(x => x[0] === arg) ?? l[0])?.[0]; };
+const importSample = k => [IMPORTS[k].columns, ...IMPORTS[k].sample(new Date())];
+function imports(arg) {
+  const k = importKind(arg), spec = IMPORTS[k]; if (IMP.kind !== k) IMP = { kind: k, text: '', preview: null, error: '' };
+  const p = IMP.preview, bad = p?.rows.filter(r => r.error).length;
+  return page(head('Imports', 'Every row is checked first. Nothing is saved until you confirm, and then all rows save together.'), tabs('import', k, IMPORT_TABS()), html`<section><p>${spec.intro}</p><div class="row"><button class="btn" data-do="imp-template">Get template</button><button class="btn" data-do="imp-sample">Fill in sample rows</button><label class="btn file" for="csv-file">Choose CSV file<input id="csv-file" type="file" accept=".csv,text/csv"></label></div>
+    <label for="csv-text">Or paste CSV text<textarea id="csv-text" class="code" placeholder="${spec.columns.join(',')}">${raw('\n')}${IMP.text}</textarea></label></section>
+    <div id="imp-out" data-live class="stackv">${(p?.header || IMP.error) && html`<p class="err" role="alert">${p?.header || IMP.error}</p>`}${p?.rows.length > 0 && html`<section><div class="between"><h2>${bad ? `${bad} of ${p.rows.length} rows need fixing` : `${p.rows.length} rows are ready`}</h2><button class="btn main" data-do="imp-save" ${!p.valid && raw('disabled')}>Import ${p.rows.length} rows</button></div>${table('imp', p.rows.map((r, i) => ({ i, ...r })), [{ k: 'n', l: 'Row', v: r => r.i + 2, num: true }, { k: 'x', l: 'Result', v: r => r.error || 'Ready', show: r => html`<strong class="${r.error ? 'bad' : 'ok'}">${r.error || 'Ready'}</strong>` }, ...spec.columns.map((c, i) => ({ k: c, l: c, v: r => r.cells[i] }))])}</section>`}</div>`);
+}
+function checkImport(text) { IMP.text = text; IMP.error = ''; IMP.preview = text.trim() ? previewImport(S, { userId, now: new Date() }, IMP.kind, parseCsv(text)) : null; refresh(); }
+
+// ---------- Administration ----------
+const KINDS = [['employees', 'Employees'], ['departments', 'Departments'], ['locations', 'Locations'], ['categories', 'Categories'], ['brands', 'Brands'], ['vendors', 'Vendors']];
+const masterTabs = () => KINDS.filter(([k]) => may(sv.masterPermission(k))), masterKind = arg => (masterTabs().find(x => x[0] === arg) ?? masterTabs()[0])[0], yes = x => x.active ? 'Active' : 'Inactive';
+function masters(arg) {
+  const k = masterKind(arg);
+  return page(head('Master data', 'Records are deactivated, never deleted, so history stays readable.', html`<button class="btn main" data-do="master" data-k="${k}">Add ${sv.MASTER_NAMES[k].toLowerCase()}</button>`), tabs('masters', k, masterTabs()), html`<div class="filters">${fSearch('master.q', 'Search')}</div>`,
+    table(`m-${k}`, S[k].filter(x => `${x.code} ${x.name}`.toLowerCase().includes(F.master.q.toLowerCase())), [{ k: 'code', l: k === 'employees' ? 'Employee ID' : 'Code', v: x => x.code }, { k: 'name', l: 'Name', v: x => x.name, show: x => html`<button class="link" data-do="master" data-k="${k}" data-id="${x.id}">${x.name}</button>` },
+      ...(k === 'employees' ? [{ k: 'd', l: 'Department', v: x => nameOf(S.departments, x.departmentId) }, { k: 'l', l: 'Location', v: x => nameOf(S.locations, x.locationId) }, { k: 'h', l: 'Assets held', v: x => S.assignments.filter(y => !y.endedDate && y.employeeId === x.id).length, num: true }] : []), ...(k === 'brands' ? [{ k: 'o', l: 'Order lines', v: x => S.pos.flatMap(p => p.lines).filter(l => l.brand === x.name).length, num: true }, { k: 'n', l: 'Assets', v: x => S.assets.filter(a => a.brand === x.name).length, show: x => { const n = S.assets.filter(a => a.brand === x.name).length; return n ? html`<a ${see({ brand: x.name })}>${n}</a>` : html`<span>0</span>`; }, num: true }] : []), ...(k === 'categories' ? [{ k: 't', l: 'Tracking', v: x => x.tracking }] : []), { k: 's', l: 'Status', v: yes, show: x => badge(yes(x)) }], { file: k, sort: ['code', 1], empty: 'Nothing matches.' }));
+}
+const ACTIVE = { k: 'active', l: 'Status', t: 'select', o: [['yes', 'Active'], ['no', 'Inactive']] };
+function masterForm(k, id) {
+  const x = S[k].find(y => y.id === id), one = sv.MASTER_NAMES[k], keys = ['code', 'name', ...(k === 'employees' ? ['email', 'departmentId', 'locationId'] : []), ...(k === 'categories' ? ['tracking'] : [])];
+  openDialog({ title: x ? `Edit ${x.name}` : `Add ${one.toLowerCase()}`, v: { tracking: 'Serialized', ...Object.fromEntries(keys.filter(y => x?.[y]).map(y => [y, x[y]])), active: x && !x.active ? 'no' : 'yes' },
+    fields: () => [{ k: 'code', l: k === 'employees' ? 'Employee ID' : 'Code' }, { k: 'name', l: 'Name' }, ...(k === 'employees' ? [{ k: 'email', l: 'Email', t: 'email' }, { k: 'departmentId', l: 'Department', t: 'select', o: active(S.departments, x?.departmentId) }, { k: 'locationId', l: 'Location', t: 'select', o: active(S.locations, x?.locationId) }] : []), ...(k === 'categories' ? [{ k: 'tracking', l: 'Tracking mode', t: 'select', o: ['Serialized', 'Tagged', 'Untracked'].map(y => [y, y]), hint: 'Locked after first use' }] : []), ACTIVE],
+    onSubmit: v => act((d, c) => sv.saveMaster(d, c, k, { ...(id ? { id } : {}), ...Object.fromEntries(keys.map(y => [y, v[y] ?? ''])), ...(k === 'categories' ? { tracking: v.tracking || 'Serialized' } : {}), active: v.active !== 'no' }), `${one} saved`) });
+}
+const rolesOf = u => u.roles.map(r => ROLE_NAMES[r]).join(' + ');
+const users = () => page(head('Users and roles', 'A user can hold more than one role. Permissions add up.', html`<button class="btn main" data-do="user">Add user</button>`), table('users', S.users, [{ k: 'n', l: 'Name', v: u => u.name, show: u => html`<button class="link" data-do="user" data-id="${u.id}">${u.name}</button>` }, { k: 'e', l: 'Email', v: u => u.email }, { k: 'r', l: 'Roles', v: rolesOf }, { k: 's', l: 'Status', v: yes, show: u => badge(yes(u)) }]));
+function userForm(id) {
+  const u = S.users.find(x => x.id === id), roles = Object.keys(ROLE_NAMES);
+  openDialog({ title: u ? `Edit ${u.name}` : 'Add user', v: { name: u?.name ?? '', email: u?.email ?? '', active: u && !u.active ? 'no' : 'yes', ...Object.fromEntries(roles.map(r => [`role-${r}`, !!u?.roles.includes(r)])) },
+    body: v => html`${inputs([{ k: 'name', l: 'Name' }, { k: 'email', l: 'Email', t: 'email' }, ACTIVE], v)}<div class="form" role="group" aria-label="Roles">${roles.map(r => html`<label class="check"><input type="checkbox" id="role-${r}" name="role-${r}" ${v[`role-${r}`] && raw('checked')}>${ROLE_NAMES[r]}</label>`)}</div>`,
+    onSubmit: v => act((d, c) => sv.saveUser(d, c, { ...(id ? { id } : {}), name: v.name, email: v.email, active: v.active !== 'no', roles: roles.filter(r => v[`role-${r}`]) }), 'User saved') });
+}
+function auditLog() {
+  const v = F.audit;
+  return page(head('Audit log', 'Every change, with who made it and when. Entries cannot be edited or deleted here.'), html`<div class="filters">${fSearch('audit.q', 'Search')}${fSelect('audit.e', 'Record type', [...new Set(S.audit.map(a => a.entity))].sort().map(x => [x, x]))}${fSelect('audit.u', 'User', pairs(S.users))}</div>`,
+    table('audit', S.audit.filter(a => (!v.e || a.entity === v.e) && (!v.u || a.userId === v.u) && `${a.ref} ${a.action} ${a.detail}`.toLowerCase().includes(v.q.toLowerCase())), [{ k: 't', l: 'Time', v: a => a.at, show: a => html`<span>${fmtTime(a.at)}</span>` }, { k: 'u', l: 'User', v: a => nameOf(S.users, a.userId) }, { k: 'e', l: 'Record type', v: a => a.entity }, { k: 'r', l: 'Record', v: a => a.ref }, { k: 'a', l: 'Action', v: a => a.action }, { k: 'd', l: 'Detail', v: a => a.detail }], { file: 'audit-log', sort: ['t', -1], size: 20, empty: 'No entries match.' }));
+}
+
+// ============================================================
+// 10. LAYOUT AND NAVIGATION
+// ============================================================
+const NAV = [ // hash, label, permission, group, icon, screen
+  ['dashboard', 'Dashboard', 'record:read', '', 'dashboard', dashboard], ['workflow', 'Workflow guide', 'record:read', '', 'swap', workflow],
+  ['purchase-orders', 'Purchase orders', 'record:read', 'Purchasing', 'order', purchaseOrders], ['new-po', 'New purchase order', 'po:write', 'Purchasing', 'plus', () => poForm('')], ['receipts', 'Goods receipts', 'record:read', 'Purchasing', 'receipt', receipts],
+  ['onboarding', 'Onboarding', 'record:read', 'Assets', 'tag', onboarding], ['assets', 'Inventory', 'record:read', 'Assets', 'box', inventory], ['verification', 'Verification', 'record:read', 'Assets', 'shield', verification],
+  ['reports', 'Reports', 'report:read', 'Insights', 'chart', reports], ['audit', 'Audit log', 'audit:read', 'Insights', 'log', auditLog],
+  ['import', 'Imports', 'po:write', 'Admin', 'upload', imports], ['masters', 'Master data', 'vendor:write', 'Admin', 'data', masters], ['users', 'Users', 'user:manage', 'Admin', 'people', users],
+];
+const DETAIL = { po: ['purchase-orders', poDetail], edit: ['new-po', poForm], grn: ['receipts', grnDetail], asset: ['assets', assetDetail] };
+function route() {
+  const h = location.hash.slice(1) || 'dashboard', full = NAV.find(n => n[0] === h), cut = h.indexOf('-');
+  const key = full || cut < 0 ? h : h.slice(0, cut), arg = full || cut < 0 ? '' : h.slice(cut + 1), d = DETAIL[key];
+  const nav = NAV.find(n => n[0] === (d ? d[0] : key)) ?? NAV[0];
+  return { nav, arg, section: key === 'edit' ? 'purchase-orders' : nav[0], screen: d ? d[1] : nav[5] };
+}
+function layout() {
+  const r = route(), u = me(), exc = exceptions().length, badges = { receipts: submittedGrns().length, onboarding: pendingUnits(), verification: countOf('Pending Verification') };
+  const menu = ['', 'Purchasing', 'Assets', 'Insights', 'Admin'].map(g => {
+    const items = NAV.filter(n => n[3] === g && may(n[2]) && n[1].toLowerCase().includes(F.menu.q.toLowerCase())); if (!items.length) return '';
+    const shut = UI.shut.includes(g) && !F.menu.q && !UI.slim;
+    return html`${g && html`<button class="group hide" id="group-${g}" aria-expanded="${shut ? 'false' : 'true'}" data-do="group" data-g="${g}">${g}${icon('down', 14)}</button>`}${!shut && items.map(([k, l, , , ic]) => html`<a href="#${k}" ${UI.slim && raw(`title="${l}"`)} aria-label="${l}" ${r.section === k && raw('aria-current="page"')}><i>${icon(ic)}</i><span class="hide">${l}</span>${badges[k] > 0 && html`<b class="hide">${badges[k]}</b>`}</a>`)}`;
+  });
+  return html`<div class="shell ${UI.slim ? 'slim' : ''}" id="shell"><button class="veil" aria-label="Close menu" data-do="menu"></button>
+    <aside class="side"><div class="brand"><a href="#dashboard" aria-label="IT Assets, dashboard"><span class="logo">${icon('box', 22)}</span><span class="hide">IT Assets<small>Asset management</small></span></a><button class="round fold" id="fold" aria-label="${UI.slim ? 'Expand menu' : 'Collapse menu'}" data-do="slim"><span class="${UI.slim ? 'flip' : ''}">${icon('side')}</span></button></div>
+      <label class="seek hide">${icon('search', 16)}<input id="f-menu-q" type="search" data-f="menu.q" aria-label="Find a screen" placeholder="Find a screen" value="${F.menu.q}"></label>
+      <nav class="menu" id="menu" data-live aria-label="Main">${menu}</nav>
+      <div class="me hide"><label for="user">Signed in as<select id="user">${options(S.users.filter(x => x.active).map(x => [x.id, `${x.name}, ${rolesOf(x)}`]), userId)}</select></label></div></aside>
+    <div class="main"><header class="bar0"><button class="round burger" aria-label="Open menu" data-do="menu">${icon('menu')}</button><form class="seek" id="find-form" role="search">${icon('search', 16)}<input id="find" type="search" aria-label="Find an asset" placeholder="Search assets, serials, employees"></form>
+      <span class="sp"></span><a class="round ${exc ? 'dot' : ''}" href="#reports-exceptions" aria-label="Exceptions: ${exc}">${icon('bell')}</a><div class="id"><span class="ava">${u.name.split(' ').map(x => x[0]).join('').slice(0, 2)}</span><div>${u.name}<small>${rolesOf(u)}</small></div></div></header>
+      ${may(r.nav[2]) ? r.screen(r.arg) : page(head(`${r.nav[1]} is not available`, `The ${rolesOf(u)} role does not include this screen. Change the user in the menu to see it.`))}
+      <footer><span>Prototype with made-up sample data. Changes are saved only in this browser.</span><button class="link" data-do="reset">Reset sample data</button></footer></div></div>`;
+}
+const focusState = () => { const e = document.activeElement; let sel = null; try { sel = [e.selectionStart, e.selectionEnd]; } catch { /* no text selection */ } return { id: e?.id, sel }; };
+function restoreFocus({ id, sel }) { const e = id && $(id); if (!e || e === document.activeElement) return; e.focus({ preventScroll: true }); if (sel && sel[0] !== null) try { e.setSelectionRange(...sel); } catch { /* not a text field */ } }
+/** Draws the whole page */
+function render() { const keep = focusState(), y = $('menu')?.scrollTop ?? 0; $('app').innerHTML = layout().s; $('menu').scrollTop = y; if (!D) restoreFocus(keep); }
+/** Redraws only the data-live parts, so fields keep their text and cursor */
+function refresh() {
+  const keep = focusState(), t = document.createElement('template'); t.innerHTML = layout().s;
+  for (const n of t.content.querySelectorAll('[data-live]')) if (!n.parentElement?.closest('[data-live]')) $(n.id)?.replaceWith(n);
+  restoreFocus(keep);
+}
+
+// ============================================================
+// 11. EVENTS
+// ============================================================
+const DO = {
+  close: closeDialog, alt: () => submitDialog(D.alt), menu: () => $('shell').classList.toggle('open'), slim: () => { UI.slim = !UI.slim; render(); }, clear: () => { F.asset = { ...NO_ASSET_FILTER }; render(); },
+  copy: () => navigator.clipboard.writeText(D.copy).then(() => { closeDialog(); toast('Copied'); }).catch(() => toast('Copy was blocked. Select the text instead.')),
+  group: d => { UI.shut = UI.shut.includes(d.g) ? UI.shut.filter(x => x !== d.g) : [...UI.shut, d.g]; refresh(); },
+  pill: d => { const [a, b] = d.f.split('.'); F[a][b] = d.v; resetPages(); refresh(); }, sort: d => { const t = T[d.t]; t.sort = [d.k, t.sort?.[0] === d.k && t.sort[1] === 1 ? -1 : 1]; refresh(); }, page: d => { T[d.t].page += Number(d.n); refresh(); }, export: d => saveCsv(d.file, X[d.t]()),
+  see: d => { F.asset = { ...NO_ASSET_FILTER, ...JSON.parse(d.see) }; resetPages(); if (location.hash === '#assets') render(); },
+  step: d => { userId = d.u; persist(); if (d.see) F.asset = { ...NO_ASSET_FILTER, ...JSON.parse(d.see) }; resetPages(); go(d.h); toast(`Signed in as ${me().name}`); },
+  'line-add': () => { PO.lines.push(newLine()); render(); $(`l-${PO.lines.length - 1}-categoryId`).focus(); }, 'line-del': d => { PO.lines.splice(Number(d.i), 1); PO.error = ''; render(); },
+  'po-cancel': d => askReason('Cancel purchase order', 'Cancel this PO', 'Reason', 'Purchase order cancelled', (s, c, r) => sv.cancelPo(s, c, d.id, r), 'No goods can be received on a cancelled PO.'),
+  'po-close': d => askReason('Short-close purchase order', 'Short-close this PO', 'Reason', 'Purchase order short-closed', (s, c, r) => sv.shortClosePo(s, c, d.id, r), 'The outstanding units will be cancelled and the PO completed.'),
+  'grn-new': d => grnForm(d.id), 'grn-edit': d => grnForm(S.grns.find(g => g.id === d.id).poId, d.id),
+  'grn-pick': () => openDialog({ title: 'Record a receipt', submit: 'Continue', fields: () => [{ k: 'po', l: 'Purchase order', t: 'select', full: true, o: openOrders().map(p => [p.id, `${p.number}, ${nameOf(S.vendors, p.vendorId)}`]) }], onSubmit: v => { if (!v.po) return 'Choose a purchase order.'; grnForm(v.po); return ''; } }),
+  'grn-verify': d => { pageError = act((s, c) => sv.verifyGrn(s, c, d.id), 'Receipt verified'); if (pageError) render(); }, 'grn-cancel': d => askConfirm('Cancel this receipt?', 'Cancel receipt', 'The draft will be closed and cannot be submitted.', () => act((s, c) => sv.cancelGrn(s, c, d.id), 'Receipt cancelled')),
+  'grn-back': d => askReason('Send back for correction', 'Send back', 'What needs correcting?', 'Receipt sent back', (s, c, r) => sv.sendBackGrn(s, c, d.id, r), '', false), 'grn-reverse': d => askReason('Reverse receipt', 'Reverse receipt', 'Reason', 'Receipt reversed', (s, c, r) => sv.reverseGrn(s, c, d.id, r), 'The accepted units go back to the PO balance.'),
+  register: d => registerForm(d.id), asset: d => openAction(d.id, d.a), master: d => masterForm(d.k, d.id), user: d => userForm(d.id),
+  'imp-template': () => saveCsv(`${IMP.kind}-template`, importSample(IMP.kind)), 'imp-sample': () => { const t = toCsv(importSample(IMP.kind)); $('csv-text').value = t; checkImport(t); },
+  'imp-save': () => { const p = IMP.preview, k = IMP.kind, before = IMP; IMP = { kind: k, text: '', preview: null, error: '' }; const e = act((d, c) => applyImport(d, c, k, p), `${p.rows.length} rows imported`); if (e) { IMP = { ...before, error: e }; refresh(); } },
+  reset: () => askConfirm('Reset sample data?', 'Reset', 'This removes every change you made in this browser and restores the original sample data.', () => { S = buildSeed(); userId = 'u1'; F.asset = { ...NO_ASSET_FILTER }; persist(); go('dashboard'); toast('Sample data restored'); return ''; }),
+};
+const askConfirm = (title, submit, intro, onSubmit) => openDialog({ title, submit, intro, risk: true, onSubmit });
+const resetPages = () => { for (const t of Object.values(T)) t.page = 0; };
+
+document.addEventListener('click', e => { const b = e.target.closest('[data-do]'); if (b && !b.disabled) DO[b.dataset.do](b.dataset); else if (e.target.closest('.menu a')) $('shell').classList.remove('open'); });
+document.addEventListener('submit', e => { e.preventDefault(); if (e.target.closest('dialog')) submitDialog(); else if (e.target.id === 'po-form') savePo(); else if (e.target.id === 'find-form') { F.asset = { ...NO_ASSET_FILTER, q: $('find').value }; resetPages(); go('assets'); } });
+document.addEventListener('input', e => {
+  const x = e.target, val = x.type === 'checkbox' ? x.checked : x.value;
+  if (x.closest('dialog')) { D.v[x.name] = val; D.error = ''; $('dlg-err').hidden = true; D.derive?.(D.v, x.name); if (x.tagName === 'SELECT' || D.redraw?.(x.name)) drawDialog(); }
+  else if (x.dataset.f) { const [a, b] = x.dataset.f.split('.'); F[a][b] = val; resetPages(); refresh(); }
+  else if (x.dataset.line) { const [i, k] = x.dataset.line.split('.'); PO.lines[i][k] = val; PO.error = ''; refresh(); }
+  else if (x.closest('#po-head')) { PO.v[x.name] = val; PO.error = ''; refresh(); }
+  else if (x.id === 'csv-text') checkImport(val);
+});
+document.addEventListener('change', async e => {
+  if (e.target.id === 'user') { userId = e.target.value; pageError = ''; persist(); render(); }
+  if (e.target.id === 'csv-file') { const f = e.target.files[0]; e.target.value = ''; if (!f) return; if (f.size > 10 * 1024 * 1024) { IMP.error = 'The limit is 10 MB per file.'; refresh(); return; } const t = await f.text(); $('csv-text').value = t; checkImport(t); }
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape') $('shell').classList.remove('open'); });
+$('dialog').addEventListener('cancel', e => { e.preventDefault(); closeDialog(); });
+window.addEventListener('hashchange', () => { PO = null; pageError = ''; if (D) closeDialog(); render(); scrollTo(0, 0); });
+render();
+</script>
+</body>
+</html>
